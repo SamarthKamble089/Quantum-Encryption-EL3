@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚛️ QuantumVault: How Encryption Works (Visual & Animated Explainer)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070913;
+      --bg-surface: #0e1222;
+      --bg-card: rgba(18, 24, 43, 0.75);
+      --border-glow: rgba(0, 240, 255, 0.25);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.4);
+      --emerald: #10b981;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.07) 0%, transparent 40%),
+        linear-gradient(to bottom, #070913, #0a0e1c);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Top Navigation Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 14, 28, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      font-size: 1.8rem;
+      filter: drop-shadow(0 0 10px var(--cyan));
+      animation: pulse 3s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 8px var(--cyan)); }
+      100% { transform: scale(1.08) rotate(10deg); filter: drop-shadow(0 0 16px var(--purple)); }
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, #00f0ff, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      border: 1px solid currentColor;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .badge-cyan { color: var(--cyan); border-color: rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.08); }
+    .badge-purple { color: var(--purple); border-color: rgba(168, 85, 247, 0.3); background: rgba(168, 85, 247, 0.08); }
+    .badge-green { color: var(--emerald); border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.08); }
+    .badge-amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.08); }
+
+    /* Navigation Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(14, 18, 34, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.35rem;
+      margin: 1.5rem 2rem 0;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: #070913;
+      background: var(--cyan);
+      box-shadow: 0 0 15px var(--cyan-glow);
+    }
+
+    /* Main Container */
+    main {
+      padding: 1.5rem 2rem 4rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.75rem;
+      backdrop-filter: blur(12px);
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0.3;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.925rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Interactive Pipeline Player */
+    .pipeline-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: rgba(10, 14, 28, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stage-indicator {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stage-dot-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stage-dot-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .stage-dot-btn.active {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+
+    .playback-buttons {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--cyan);
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #070913;
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .btn-primary:hover {
+      background: #38f5ff;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--rose);
+      border-color: var(--rose);
+    }
+
+    .btn-danger:hover {
+      background: var(--rose);
+      color: white;
+    }
+
+    /* Stage Presentation Screen */
+    .stage-screen {
+      background: #090d1c;
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 2rem;
+      min-height: 440px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stage-badge-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .stage-headline {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .stage-body-text {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 800px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Animation Visualizer Box */
+    .visual-stage-canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 250px;
+      background: rgba(6, 9, 20, 0.7);
+      border: 1px dashed rgba(0, 240, 255, 0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    /* Circuit Graphic */
+    .circuit-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 90%;
+      max-width: 650px;
+    }
+
+    .circuit-wire {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .qubit-name {
+      color: var(--cyan);
+      width: 50px;
+      text-align: right;
+    }
+
+    .wire-line {
+      flex: 1;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.2);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+
+    .gate-h {
+      background: linear-gradient(135deg, #00f0ff, #0284c7);
+      color: #070913;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+      position: relative;
+      z-index: 2;
+    }
+
+    .wire-pulse {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #00f0ff;
+      animation: pulseMove 2.5s infinite ease-in-out;
+    }
+
+    @keyframes pulseMove {
+      0% { left: 5%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 95%; opacity: 0; }
+    }
+
+    .qubit-result {
+      color: var(--emerald);
+      font-weight: bold;
+      width: 140px;
+      font-size: 0.8rem;
+    }
+
+    /* Photons Channel Animation */
+    .photon-track {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+    }
+
+    .participant-node {
+      background: rgba(20, 28, 52, 0.9);
+      border: 1px solid var(--border-glow);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      min-width: 120px;
+      z-index: 10;
+    }
+
+    .node-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .node-basis {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--text-main);
+      margin-top: 0.25rem;
+    }
+
+    .quantum-channel-line {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      height: 3px;
+      background: linear-gradient(90deg, #00f0ff, #a855f7, #00f0ff);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+    }
+
+    .photon-packet {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      background: radial-gradient(circle, #ffffff 10%, #00f0ff 60%, transparent 80%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #070913;
+      font-weight: 900;
+      font-size: 0.85rem;
+      animation: photonFly 3s infinite linear;
+      box-shadow: 0 0 15px var(--cyan);
+    }
+
+    @keyframes photonFly {
+      0% { left: 140px; transform: scale(0.8) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { left: calc(100% - 170px); transform: scale(1.1) rotate(360deg); opacity: 0; }
+    }
+
+    /* DoD Shredder Visualizer */
+    .disk-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 600px;
+      padding: 1rem;
+    }
+
+    .disk-sector {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    .sector-pass0 { background: rgba(0, 240, 255, 0.2); border-color: var(--cyan); color: var(--cyan); }
+    .sector-pass1 { background: rgba(59, 130, 246, 0.35); border-color: #3b82f6; color: #93c5fd; }
+    .sector-pass2 { background: rgba(168, 85, 247, 0.35); border-color: var(--purple); color: #e9d5ff; }
+    .sector-pass3 { background: rgba(245, 158, 11, 0.35); border-color: var(--amber); color: #fde68a; }
+    .sector-unlinked { background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.3); color: var(--rose); text-decoration: line-through; }
+
+    /* Container Hex Inspector */
+    .container-layout {
+      display: flex;
+      border: 1px solid var(--border-glow);
+      border-radius: 10px;
+      overflow: hidden;
+      width: 100%;
+      margin: 1rem 0;
+    }
+
+    .chunk {
+      padding: 1rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .chunk:hover {
+      filter: brightness(1.2);
+    }
+
+    .chunk-magic { background: rgba(0, 240, 255, 0.15); border-right: 1px solid var(--cyan); color: var(--cyan); flex: 1.2; }
+    .chunk-nonce { background: rgba(168, 85, 247, 0.15); border-right: 1px solid var(--purple); color: var(--purple); flex: 2; }
+    .chunk-cipher { background: rgba(16, 185, 129, 0.15); border-right: 1px solid var(--emerald); color: var(--emerald); flex: 4; }
+    .chunk-tag { background: rgba(245, 158, 11, 0.15); color: var(--amber); flex: 2.2; }
+
+    /* Interactive Sandbox Form */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .sandbox-grid { grid-template-columns: 1fr; }
+    }
+
+    .input-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .text-input {
+      width: 100%;
+      background: rgba(10, 14, 28, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+
+    .code-preview {
+      background: #060914;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #94a3b8;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(255, 255, 255, 0.1);
+      transition: .3s;
+      border-radius: 24px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--rose);
+      border-color: var(--rose);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Comparison Table */
+    .table-responsive {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Math block */
+    .math-pill {
+      display: inline-block;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: var(--cyan);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    /* Canvas for 3D Bloch Sphere */
+    #blochCanvas {
+      width: 100%;
+      height: 280px;
+      display: block;
+      cursor: grab;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚛️</div>
+      <div>
+        <div class="brand-title">QUANTUMVAULT ARCHITECTURE</div>
+        <div class="brand-subtitle">Interactive Animated Explainer of Quantum Cryptography & File Sanitization</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge badge-cyan">⚛️ Qiskit 2.x Superposition</span>
+      <span class="badge badge-purple">📡 BB84 QKD Protocol</span>
+      <span class="badge badge-green">🛡️ AES-256-GCM AEAD</span>
+      <span class="badge badge-amber">💥 DoD 5220.22-M 3-Pass</span>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('simulation')">🎬 Step-by-Step Pipeline</button>
+    <button class="tab-btn" onclick="switchTab('bloch')">⚛️ Quantum Mechanics & BB84</button>
+    <button class="tab-btn" onclick="switchTab('aes')">🛡️ AES-256-GCM & .qenc Format</button>
+    <button class="tab-btn" onclick="switchTab('shredder')">💥 DoD 5220.22-M Shredder</button>
+    <button class="tab-btn" onclick="switchTab('sandbox')">🧪 Live Interactive Sandbox</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: STEP BY STEP PIPELINE -->
+    <section id="tab-simulation" class="tab-content active">
+      <div class="card">
+        <div class="card-title">
+          <span>🔄</span> End-to-End Encryption Sequence Player
+        </div>
+        <p class="card-desc">
+          Click the stages or hit Play to watch the entire cryptographic pipeline animate in real-time — from quantum state superposition down to DoD disk shredding.
+        </p>
+
+        <!-- Player Controls -->
+        <div class="pipeline-controls">
+          <div class="stage-indicator">
+            <button class="stage-dot-btn active" onclick="goToStage(0)">1. Superposition</button>
+            <button class="stage-dot-btn" onclick="goToStage(1)">2. BB84 QKD</button>
+            <button class="stage-dot-btn" onclick="goToStage(2)">3. Quantum Nonce</button>
+            <button class="stage-dot-btn" onclick="goToStage(3)">4. AES-256-GCM</button>
+            <button class="stage-dot-btn" onclick="goToStage(4)">5. .qenc Packager</button>
+            <button class="stage-dot-btn" onclick="goToStage(5)">6. DoD Shredder</button>
+          </div>
+
+          <div class="playback-buttons">
+            <button class="btn" onclick="prevStage()">◀ Prev</button>
+            <button id="playBtn" class="btn btn-primary" onclick="togglePlay()">▶ Auto Play</button>
+            <button class="btn" onclick="nextStage()">Next ▶</button>
+          </div>
+        </div>
+
+        <!-- Stage Dynamic Screen -->
+        <div class="stage-screen">
+          <div>
+            <div id="stageTag" class="stage-badge-tag">STAGE 1 OF 6 // QISKIT QUANTUM HARVESTER</div>
+            <h2 id="stageTitle" class="stage-headline">16-Qubit Superposition & Hadamard Gate</h2>
+            <p id="stageDesc" class="stage-body-text">
+              16 independent qubits are initialized to ground state |0⟩. A Hadamard gate is applied to all qubits, putting them into an equal superposition state (|0⟩ + |1⟩)/√2. Measuring the quantum statevector collapses it into truly non-deterministic random bits.
+            </p>
+          </div>
+
+          <!-- Dynamic Animation Canvas/Container -->
+          <div id="stageAnimationBox" class="visual-stage-canvas">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+          <!-- Technical Code Reference Bar -->
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);">
+            <span id="stageCodeFile">File: quantum_crypto.py &rarr; QuantumEngine.generate_quantum_bits()</span>
+            <span id="stageMathFormula" class="math-pill">|ψ⟩ = (1/√2^N) Σ |x⟩</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUANTUM & BB84 -->
+    <section id="tab-bloch" class="tab-content">
+      <div class="card">
+        <div class="card-title">⚛️ The Quantum Foundation: Superposition & BB84 QKD</div>
+        <p class="card-desc">
+          Classical cryptography relies on math problems (like factoring large primes) that quantum computers can break. QuantumVault uses <strong>Quantum Physics itself</strong>: the Heisenberg Uncertainty Principle and the Quantum No-Cloning Theorem.
+        </p>
+
+        <div class="sandbox-grid">
+          <!-- 3D Bloch Sphere Simulation -->
+          <div style="background: #080c1a; border-radius: 12px; border: 1px solid var(--border-subtle); padding: 1.5rem; text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-weight: 700; color: var(--cyan); font-size: 0.95rem;">3D Interactive Bloch Sphere</span>
+              <span class="math-pill">|ψ⟩ = α|0⟩ + β|1⟩</span>
+            </div>
+            <canvas id="blochCanvas"></canvas>
+            <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1rem;">
+              <button class="btn" onclick="rotateBlochTo('|0>')">Ground |0⟩</button>
+              <button class="btn" onclick="rotateBlochTo('|1>')">Excited |1⟩</button>
+              <button class="btn btn-primary" onclick="rotateBlochTo('|+>')">Hadamard |+⟩</button>
+              <button class="btn" onclick="rotateBlochTo('|->')">Phase |-⟩</button>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.75rem;">
+              Drag to rotate the Bloch sphere. When in the superposition state |+⟩, the qubit has a 50% probability of collapsing to |0⟩ and 50% to |1⟩ upon measurement.
+            </p>
+          </div>
+
+          <!-- BB84 Protocol Explanation -->
+          <div>
+            <h3 style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 0.75rem;">How Alice & Bob Agree on a Key (BB84)</h3>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Basis</th>
+                    <th>Angle</th>
+                    <th>Bit 0 Representation</th>
+                    <th>Bit 1 Representation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong style="color: var(--cyan);">+ Rectilinear</strong></td>
+                    <td>0° / 90°</td>
+                    <td>Horizontal photon &rarr; |0⟩</td>
+                    <td>Vertical photon &uarr; |1⟩</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color: var(--purple);">&times; Diagonal</strong></td>
+                    <td>+45° / -45°</td>
+                    <td>Diagonal ↗ |+⟩</td>
+                    <td>Anti-diagonal ↘ |-⟩</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+              <div style="color: var(--emerald); font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem;">
+                🛡️ Why Eavesdropping (Eve) is Physically Impossible:
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                If Eve intercepts a photon, she must choose a basis to measure it. If she guesses incorrectly, she permanently collapses the photon's wave function. When Bob measures, an error is introduced. By comparing a 20% sacrificial sample of bits, Alice and Bob calculate the <strong>QBER (Quantum Bit Error Rate)</strong>. If QBER &gt; 11%, the exchange is instantly aborted!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AES-256-GCM & .QENC -->
+    <section id="tab-aes" class="tab-content">
+      <div class="card">
+        <div class="card-title">🛡️ AES-256-GCM Cipher & Binary File Packaging</div>
+        <p class="card-desc">
+          QuantumVault uses Galois/Counter Mode (GCM), the golden standard for Authenticated Encryption with Associated Data (AEAD). It provides both <strong>Confidentiality</strong> (encryption) and <strong>Integrity/Authenticity</strong> (GHASH message authentication code).
+        </p>
+
+        <!-- Interactive Container Map -->
+        <h3 style="color: var(--cyan); font-size: 1rem; margin-top: 1rem; margin-bottom: 0.5rem;">Physical Layout of a .qenc File:</h3>
+        <div class="container-layout">
+          <div class="chunk chunk-magic" title="6 Bytes Magic Header: b'QENCv1'">
+            <div style="font-weight: 800; font-size: 0.9rem;">MAGIC HEADER</div>
+            <div>6 Bytes ("QENCv1")</div>
+            <div style="opacity: 0.6; font-size: 0.7rem; margin-top: 0.25rem;">0x51 0x45 0x4E...</div>
+          </div>
+          <div class="chunk chunk-nonce" title="12 Bytes (96-bit) Quantum-Generated Nonce (IV)">
+            <div style="font-weight: 800; font-size: 0.9rem;">QUANTUM NONCE</div>
+            <div>12 Bytes (96 bits)</div>
+            <div style="opacity: 0.6; font-size: 0.7rem; margin-top: 0.25rem;">Unique per encryption</div>
+          </div>
+          <div class="chunk chunk-cipher" title="AES-256-GCM Encrypted Payload (Exact length as original plaintext)">
+            <div style="font-weight: 800; font-size: 0.9rem;">CIPHERTEXT PAYLOAD</div>
+            <div>N Bytes (Plaintext Length)</div>
+            <div style="opacity: 0.6; font-size: 0.7rem; margin-top: 0.25rem;">CTR Stream Encrypted</div>
+          </div>
+          <div class="chunk chunk-tag" title="16 Bytes (128-bit) Galois GHASH Authentication Tag">
+            <div style="font-weight: 800; font-size: 0.9rem;">AUTH TAG</div>
+            <div>16 Bytes (128 bits)</div>
+            <div style="opacity: 0.6; font-size: 0.7rem; margin-top: 0.25rem;">GHASH Verification</div>
+          </div>
+        </div>
+
+        <div class="sandbox-grid" style="margin-top: 1.5rem;">
+          <div style="background: rgba(14, 18, 34, 0.8); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1.25rem;">
+            <h4 style="color: var(--cyan); margin-bottom: 0.5rem;">1. Confidentiality (Counter Mode)</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              AES-GCM transforms the block cipher into a stream cipher. A counter block is incremented for each 128-bit block:
+            </p>
+            <div class="code-preview">Counter_0 = Nonce (96 bits) || 0x00000001 (32 bits)
+Keystream_i = AES_Key(Counter_i)
+Ciphertext_i = Plaintext_i ⊕ Keystream_i</div>
+          </div>
+
+          <div style="background: rgba(14, 18, 34, 0.8); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1.25rem;">
+            <h4 style="color: var(--amber); margin-bottom: 0.5rem;">2. Tamper-Resistance (GHASH Poly1305 Tag)</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              GHASH evaluates a polynomial multiplication over the Galois Field GF(2^128). If any bit on disk is modified by a bit-flip attack, verification fails:
+            </p>
+            <div class="code-preview">Tag = MSB128( GHASH(Ciphertext) ⊕ AES_Key(Nonce || 1) )
+# Decryption checks:
+if Computed_Tag != Stored_Tag:
+    raise CryptographicError("Data Tampered!")</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SHREDDER -->
+    <section id="tab-shredder" class="tab-content">
+      <div class="card">
+        <div class="card-title">💥 DoD 5220.22-M 3-Pass Secure Overwrite Shredder</div>
+        <p class="card-desc">
+          When you delete a file on Windows or Linux, the operating system only removes the filename pointer from the directory index table; the actual magnetic or flash bits remain on the platter/NAND. QuantumVault overwrites the storage sectors 3 times before unlinking.
+        </p>
+
+        <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+          <button id="shredBtn" class="btn btn-danger" onclick="runShredderDemo()">🔥 Simulate 3-Pass Overwrite</button>
+          <span id="shredStatus" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">Status: Ready for sanitization</span>
+        </div>
+
+        <div style="display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; justify-content: center;">
+          <!-- 64-sector interactive grid -->
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; text-align: center;">Target File Disk Sectors (Simulated 64-Block Cluster)</div>
+            <div id="diskSectors" class="disk-grid"></div>
+          </div>
+
+          <!-- Pass Guide -->
+          <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="background: rgba(59, 130, 246, 0.1); border-left: 3px solid #3b82f6; padding: 0.75rem 1rem; border-radius: 4px;">
+              <strong style="color: #60a5fa;">Pass 1: Overwrite with 0x00 (Zeros)</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Forces all magnetic domains to ground polarity. Flushed with os.fsync().</div>
+            </div>
+            <div style="background: rgba(168, 85, 247, 0.1); border-left: 3px solid var(--purple); padding: 0.75rem 1rem; border-radius: 4px;">
+              <strong style="color: #c084fc;">Pass 2: Overwrite with 0xFF (Ones)</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Inverts all magnetic domains to opposite saturation. Flushed with os.fsync().</div>
+            </div>
+            <div style="background: rgba(245, 158, 11, 0.1); border-left: 3px solid var(--amber); padding: 0.75rem 1rem; border-radius: 4px;">
+              <strong style="color: #fbbf24;">Pass 3: Overwrite with Quantum Noise</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Writes cryptographically non-deterministic random bytes to disrupt magnetic hysteresis.</div>
+            </div>
+            <div style="background: rgba(244, 63, 94, 0.1); border-left: 3px solid var(--rose); padding: 0.75rem 1rem; border-radius: 4px;">
+              <strong style="color: #fb7185;">Pass 4 & 5: Truncate to 0 Bytes & Unlink</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">f.truncate(0) releases allocated clusters. os.remove() deletes the directory entry.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LIVE SANDBOX -->
+    <section id="tab-sandbox" class="tab-content">
+      <div class="card">
+        <div class="card-title">🧪 Live In-Browser Quantum Encryption Sandbox</div>
+        <p class="card-desc">
+          Test real Web Crypto API AES-GCM encryption with simulated BB84 Quantum Key Distribution. Type custom text below and inspect the generated quantum key, metrics, and binary package!
+        </p>
+
+        <div class="sandbox-grid">
+          <!-- Input Controls -->
+          <div>
+            <div class="input-group">
+              <label class="input-label" for="sandboxInput">Input Plaintext Message to Encrypt:</label>
+              <textarea id="sandboxInput" class="text-input" rows="4">QuantumVault ensures top secret confidentiality using BB84 QKD & AES-256-GCM!</textarea>
+            </div>
+
+            <div class="toggle-row">
+              <label class="switch">
+                <input type="checkbox" id="eveToggle" onchange="updateEveStatus()">
+                <span class="slider"></span>
+              </label>
+              <div>
+                <strong style="color: var(--text-main); font-size: 0.9rem;">Simulate Eavesdropper (Eve) on Quantum Channel</strong>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">When enabled, Eve intercepts photon qubits, collapsing their wave function and raising QBER &gt; 25%.</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+              <button class="btn btn-primary" onclick="runSandboxEncryption()">⚡ Run Quantum Encryption</button>
+              <button class="btn" onclick="testDecryption()">🔓 Test Decryption</button>
+            </div>
+
+            <div id="sandboxAlert" style="margin-top: 1rem; display: none;"></div>
+          </div>
+
+          <!-- Output Display -->
+          <div>
+            <div class="input-group">
+              <label class="input-label">Generated Quantum Key (Base64) & SHA-256 Fingerprint:</label>
+              <div id="outKey" class="code-preview">Waiting for execution...</div>
+            </div>
+
+            <div class="input-group">
+              <label class="input-label">Simulated .qenc Hex Byte Dump (First 64 Bytes):</label>
+              <div id="outHex" class="code-preview" style="color: var(--cyan);">Waiting for execution...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // STAGE WALKTHROUGH DATA & LOGIC
+    // ==========================================
+    const STAGES = [
+      {
+        tag: "STAGE 1 OF 6 // QISKIT QUANTUM HARVESTER",
+        title: "16-Qubit Superposition & Hadamard Gate",
+        desc: "16 independent qubits are placed into an equal superposition state: (|0⟩ + |1⟩)/√2. By sampling the statevector, QuantumVault harvests truly non-deterministic random bits rather than relying on pseudo-random clocks.",
+        code: "quantum_crypto.py -> QuantumEngine.generate_quantum_bits()",
+        math: "|ψ⟩ = (1/√2^N) Σ |x⟩",
+        render: renderSuperpositionStage
+      },
+      {
+        tag: "STAGE 2 OF 6 // QUANTUM PROTOCOL",
+        title: "BB84 Quantum Key Distribution (QKD)",
+        desc: "Alice prepares polarized photon qubits in random Rectilinear (+) or Diagonal (×) bases. Bob measures in his own random bases. Basis sifting retains matching bases, and a 20% sacrificial sample computes QBER to expose any eavesdropper (Eve).",
+        code: "quantum_crypto.py -> QuantumEngine.simulate_bb84_protocol()",
+        math: "QBER = (Errors / Sample_Size) * 100%",
+        render: renderBB84Stage
+      },
+      {
+        tag: "STAGE 3 OF 6 // INITIALIZATION VECTOR",
+        title: "96-Bit Quantum Nonce Generation",
+        desc: "A unique 96-bit (12-byte) initialization vector is generated from quantum superposition bits. Nonce reuse in AES-GCM destroys security; QuantumVault generates a fresh quantum nonce for every single encryption.",
+        code: "quantum_crypto.py -> line 238: generate_quantum_bits(num_bits=96)",
+        math: "Nonce ∈ {0, 1}^96",
+        render: renderNonceStage
+      },
+      {
+        tag: "STAGE 4 OF 6 // AUTHENTICATED CIPHER",
+        title: "AES-256-GCM AEAD Encryption",
+        desc: "Plaintext is encrypted using Galois/Counter Mode. Counter mode provides confidentiality by XORing plaintext with AES keystream blocks, while GHASH computes a 16-byte Poly1305 authentication tag to prevent tampering.",
+        code: "quantum_crypto.py -> line 248: aesgcm.encrypt(nonce, plaintext, None)",
+        math: "C = P ⊕ AES_K(CTR)  |  Tag = GHASH_H(C)",
+        render: renderAESStage
+      },
+      {
+        tag: "STAGE 5 OF 6 // CONTAINER FORMAT",
+        title: "Packaging the .qenc Binary File",
+        desc: "The output file is constructed with a strict header layout: [ 6-byte Magic 'QENCv1' ] + [ 12-byte Nonce ] + [ N-byte Ciphertext ] + [ 16-byte GCM Tag ]. This allows atomic parsing and verification upon decryption.",
+        code: "quantum_crypto.py -> line 256: MAGIC_HEADER + nonce + ciphertext_and_tag",
+        math: "File = [QENCv1] || Nonce || Ciphertext || Tag",
+        render: renderPackagingStage
+      },
+      {
+        tag: "STAGE 6 OF 6 // SANITIZATION",
+        title: "DoD 5220.22-M 3-Pass Secure Overwrite Shredder",
+        desc: "To prevent raw disk forensic recovery of the original unencrypted file, QuantumVault writes 3 overwrite passes (0x00, 0xFF, and random quantum noise) with fsync() before truncating to 0 bytes and unlinking.",
+        code: "quantum_crypto.py -> SecureShredder.shred_and_delete()",
+        math: "Pass1(0x00) -> Pass2(0xFF) -> Pass3(Noise) -> Truncate(0) -> Unlink",
+        render: renderShredderStage
+      }
+    ];
+
+    let currentStage = 0;
+    let autoPlayInterval = null;
+
+    function goToStage(idx) {
+      currentStage = idx;
+      updateStageView();
+    }
+
+    function nextStage() {
+      currentStage = (currentStage + 1) % STAGES.length;
+      updateStageView();
+    }
+
+    function prevStage() {
+      currentStage = (currentStage - 1 + STAGES.length) % STAGES.length;
+      updateStageView();
+    }
+
+    function togglePlay() {
+      const btn = document.getElementById("playBtn");
+      if (autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+        autoPlayInterval = null;
+        btn.textContent = "▶ Auto Play";
+        btn.classList.remove("btn-danger");
+        btn.classList.add("btn-primary");
+      } else {
+        btn.textContent = "⏸ Pause";
+        btn.classList.remove("btn-primary");
+        btn.classList.add("btn-danger");
+        autoPlayInterval = setInterval(() => {
+          nextStage();
+        }, 3600);
+      }
+    }
+
+    function updateStageView() {
+      const stage = STAGES[currentStage];
+      document.getElementById("stageTag").textContent = stage.tag;
+      document.getElementById("stageTitle").textContent = stage.title;
+      document.getElementById("stageDesc").textContent = stage.desc;
+      document.getElementById("stageCodeFile").textContent = `File: ${stage.code}`;
+      document.getElementById("stageMathFormula").textContent = stage.math;
+
+      // Update dots
+      const dots = document.querySelectorAll(".stage-dot-btn");
+      dots.forEach((d, i) => {
+        if (i === currentStage) d.classList.add("active");
+        else d.classList.remove("active");
+      });
+
+      // Render custom stage animation
+      const box = document.getElementById("stageAnimationBox");
+      box.innerHTML = "";
+      stage.render(box);
+    }
+
+    // --- STAGE RENDERERS ---
+    function renderSuperpositionStage(box) {
+      let html = `<div class="circuit-grid">`;
+      for (let i = 0; i < 4; i++) {
+        html += `
+          <div class="circuit-wire">
+            <span class="qubit-name">q[${i}] |0⟩</span>
+            <div class="wire-line">
+              <span class="wire-pulse" style="animation-delay: ${i * 0.4}s"></span>
+              <span class="gate-h">H</span>
+            </div>
+            <span class="qubit-result">1/√2(|0⟩+|1⟩) &rarr; ${Math.random() > 0.5 ? '1' : '0'}</span>
+          </div>
+        `;
+      }
+      html += `
+        <div style="text-align: center; font-family: var(--font-mono); color: var(--text-dim); font-size: 0.75rem; margin-top: 4px;">
+          ... 12 more qubits in parallel superposition (16 total qubits = 65,536 state capacity)
+        </div>
+      </div>`;
+      box.innerHTML = html;
+    }
+
+    function renderBB84Stage(box) {
+      box.innerHTML = `
+        <div class="photon-track">
+          <div class="participant-node">
+            <div class="node-title">ALICE (Sender)</div>
+            <div class="node-basis">State: |+⟩ (45°)</div>
+            <div style="font-size: 0.75rem; color: var(--emerald); margin-top: 0.25rem;">Bit: 1 | Basis: ×</div>
+          </div>
+          
+          <div class="quantum-channel-line"></div>
+          <div class="photon-packet" style="animation-delay: 0s">~</div>
+          <div class="photon-packet" style="animation-delay: 1.5s">~</div>
+
+          <div class="participant-node">
+            <div class="node-title">BOB (Receiver)</div>
+            <div class="node-basis">Filter: × Basis</div>
+            <div style="font-size: 0.75rem; color: var(--cyan); margin-top: 0.25rem;">Match: ✓ (100% Fidelity)</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNonceStage(box) {
+      const nonceHex = Array.from({length: 12}, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0')).join(' ');
+      box.innerHTML = `
+        <div style="text-align: center; font-family: var(--font-mono);">
+          <div style="color: var(--purple); font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: bold;">96-BIT QUANTUM NONCE (12 BYTES)</div>
+          <div style="background: rgba(168, 85, 247, 0.15); border: 1px solid var(--purple); border-radius: 8px; padding: 1rem 1.5rem; font-size: 1.1rem; color: #f8fafc; letter-spacing: 0.15em; box-shadow: 0 0 20px rgba(168,85,247,0.3);">
+            ${nonceHex.toUpperCase()}
+          </div>
+          <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-dim);">Generated via Quantum Superposition Sampling • Never Reused</div>
+        </div>
+      `;
+    }
+
+    function renderAESStage(box) {
+      box.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.85rem;">
+          <div style="background: rgba(255,255,255,0.06); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-subtle); text-align: center;">
+            <div style="color: var(--text-muted); font-size: 0.75rem;">PLAINTEXT</div>
+            <div style="color: var(--text-main); font-weight: bold; margin-top: 0.25rem;">"Confidential"</div>
+          </div>
+
+          <div style="color: var(--cyan); font-size: 1.25rem; font-weight: bold;">⊕</div>
+
+          <div style="background: rgba(0, 240, 255, 0.1); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--cyan); text-align: center;">
+            <div style="color: var(--cyan); font-size: 0.75rem;">KEYSTREAM (AES-256)</div>
+            <div style="color: #fff; font-weight: bold; margin-top: 0.25rem;">0x8F 0x4A 0x12...</div>
+          </div>
+
+          <div style="color: var(--emerald); font-size: 1.25rem; font-weight: bold;">=</div>
+
+          <div style="background: rgba(16, 185, 129, 0.15); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--emerald); text-align: center;">
+            <div style="color: var(--emerald); font-size: 0.75rem;">CIPHERTEXT + GHASH</div>
+            <div style="color: #fff; font-weight: bold; margin-top: 0.25rem;">0xD3 0xB9 0x91...</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPackagingStage(box) {
+      box.innerHTML = `
+        <div style="width: 85%;">
+          <div style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Target Output: <strong style="color: var(--cyan);">file.txt.qenc</strong></div>
+          <div class="container-layout">
+            <div class="chunk chunk-magic">
+              <strong>MAGIC</strong><br>6B (QENCv1)
+            </div>
+            <div class="chunk chunk-nonce">
+              <strong>NONCE</strong><br>12 Bytes
+            </div>
+            <div class="chunk chunk-cipher">
+              <strong>CIPHERTEXT</strong><br>Encrypted Payload
+            </div>
+            <div class="chunk chunk-tag">
+              <strong>TAG</strong><br>16B GHASH
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShredderStage(box) {
+      box.innerHTML = `
+        <div style="text-align: center; width: 80%;">
+          <div style="color: var(--amber); font-weight: bold; margin-bottom: 0.5rem; font-size: 0.9rem;">DoD 5220.22-M 3-Pass Overwrite Active</div>
+          <div style="display: flex; justify-content: space-around; font-family: var(--font-mono); font-size: 0.8rem; margin-bottom: 0.75rem;">
+            <span style="color: #60a5fa;">Pass 1: 0x00</span>
+            <span style="color: var(--purple);">Pass 2: 0xFF</span>
+            <span style="color: var(--amber);">Pass 3: Quantum Noise</span>
+            <span style="color: var(--rose);">Pass 4: Truncate(0)</span>
+          </div>
+          <div style="height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden;">
+            <div style="height: 100%; width: 100%; background: linear-gradient(90deg, #3b82f6, #a855f7, #f59e0b, #f43f5e); animation: fillSweep 2s infinite linear;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialize first stage
+    updateStageView();
+
+    // ==========================================
+    // TAB SWITCHING
+    // ==========================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.add('active');
+
+      const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tabId === 'shredder') {
+        initShredderGrid();
+      }
+      if (tabId === 'bloch') {
+        initBlochCanvas();
+      }
+    }
+
+    // ==========================================
+    // 3D BLOCH SPHERE CANVAS
+    // ==========================================
+    let blochState = { theta: Math.PI / 2, phi: 0, targetTheta: Math.PI / 2, targetPhi: 0 };
+    let blochRot = { x: 0.3, y: 0.4 };
+    let isDragging = false, lastMouse = { x: 0, y: 0 };
+
+    function initBlochCanvas() {
+      const canvas = document.getElementById("blochCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = canvas.parentElement.clientWidth - 48;
+      canvas.height = 280;
+
+      canvas.onmousedown = (e) => {
+        isDragging = true;
+        lastMouse = { x: e.clientX, y: e.clientY };
+      };
+      window.onmousemove = (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastMouse.x;
+        const dy = e.clientY - lastMouse.y;
+        blochRot.y += dx * 0.01;
+        blochRot.x += dy * 0.01;
+        lastMouse = { x: e.clientX, y: e.clientY };
+      };
+      window.onmouseup = () => { isDragging = false; };
+
+      function animate() {
+        // Smooth interpolate to target state
+        blochState.theta += (blochState.targetTheta - blochState.theta) * 0.08;
+        blochState.phi += (blochState.targetPhi - blochState.phi) * 0.08;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const R = 85;
+
+        // Project 3D to 2D helper
+        function project(x, y, z) {
+          // rotate around X
+          let y1 = y * Math.cos(blochRot.x) - z * Math.sin(blochRot.x);
+          let z1 = y * Math.sin(blochRot.x) + z * Math.cos(blochRot.x);
+          // rotate around Y
+          let x2 = x * Math.cos(blochRot.y) + z1 * Math.sin(blochRot.y);
+          let z2 = -x * Math.sin(blochRot.y) + z1 * Math.cos(blochRot.y);
+          return { px: cx + x2, py: cy - y1, z: z2 };
+        }
+
+        // Draw Sphere outline
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Draw equator
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2; a += 0.1) {
+          const p = project(R * Math.cos(a), 0, R * Math.sin(a));
+          if (a === 0) ctx.moveTo(p.px, p.py);
+          else ctx.lineTo(p.px, p.py);
+        }
+        ctx.stroke();
+
+        // Axes: Z (up), X, Y
+        const topZ = project(0, R * 1.25, 0);
+        const botZ = project(0, -R * 1.25, 0);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.4)";
+        ctx.beginPath();
+        ctx.moveTo(botZ.px, botZ.py);
+        ctx.lineTo(topZ.px, topZ.py);
+        ctx.stroke();
+
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = "bold 12px monospace";
+        ctx.fillText("|0⟩", topZ.px + 5, topZ.py);
+        ctx.fillText("|1⟩", botZ.px + 5, botZ.py + 12);
+
+        // State vector arrow
+        const sx = R * Math.sin(blochState.theta) * Math.cos(blochState.phi);
+        const sy = R * Math.cos(blochState.theta);
+        const sz = R * Math.sin(blochState.theta) * Math.sin(blochState.phi);
+        const sp = project(sx, sy, sz);
+
+        // Vector Line
+        ctx.strokeStyle = "#a855f7";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(sp.px, sp.py);
+        ctx.stroke();
+
+        // Vector Tip Glow
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(sp.px, sp.py, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function rotateBlochTo(stateName) {
+      if (stateName === '|0>') {
+        blochState.targetTheta = 0;
+        blochState.targetPhi = 0;
+      } else if (stateName === '|1>') {
+        blochState.targetTheta = Math.PI;
+        blochState.targetPhi = 0;
+      } else if (stateName === '|+>') {
+        blochState.targetTheta = Math.PI / 2;
+        blochState.targetPhi = 0;
+      } else if (stateName === '|->') {
+        blochState.targetTheta = Math.PI / 2;
+        blochState.targetPhi = Math.PI;
+      }
+    }
+
+    // ==========================================
+    // DOD SHREDDER SIMULATION
+    // ==========================================
+    function initShredderGrid() {
+      const grid = document.getElementById("diskSectors");
+      if (!grid || grid.children.length > 0) return;
+      for (let i = 0; i < 64; i++) {
+        const sector = document.createElement("div");
+        sector.className = "disk-sector sector-pass0";
+        sector.id = `sec-${i}`;
+        sector.textContent = "DATA";
+        grid.appendChild(sector);
+      }
+    }
+
+    async function runShredderDemo() {
+      const btn = document.getElementById("shredBtn");
+      const status = document.getElementById("shredStatus");
+      btn.disabled = true;
+
+      const sectors = Array.from({length: 64}, (_, i) => document.getElementById(`sec-${i}`));
+
+      // PASS 1: 0x00
+      status.textContent = "Pass 1/3: Writing 0x00 (Zeros)...";
+      status.style.color = "#60a5fa";
+      for (let s of sectors) {
+        s.className = "disk-sector sector-pass1";
+        s.textContent = "00";
+        await new Promise(r => setTimeout(r, 8));
+      }
+      await new Promise(r => setTimeout(r, 300));
+
+      // PASS 2: 0xFF
+      status.textContent = "Pass 2/3: Writing 0xFF (Ones)...";
+      status.style.color = "#c084fc";
+      for (let s of sectors) {
+        s.className = "disk-sector sector-pass2";
+        s.textContent = "FF";
+        await new Promise(r => setTimeout(r, 8));
+      }
+      await new Promise(r => setTimeout(r, 300));
+
+      // PASS 3: Quantum Noise
+      status.textContent = "Pass 3/3: Writing Quantum Random Noise...";
+      status.style.color = "#fbbf24";
+      for (let s of sectors) {
+        s.className = "disk-sector sector-pass3";
+        s.textContent = Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, '0');
+        await new Promise(r => setTimeout(r, 8));
+      }
+      await new Promise(r => setTimeout(r, 300));
+
+      // PASS 4: Truncate & Unlink
+      status.textContent = "Truncating file to 0 bytes & unlinking inode...";
+      status.style.color = "#fb7185";
+      for (let s of sectors) {
+        s.className = "disk-sector sector-unlinked";
+        s.textContent = "DEL";
+      }
+
+      status.textContent = "✓ Sanitization Complete: DoD 5220.22-M Compliant";
+      status.style.color = "var(--emerald)";
+      btn.disabled = false;
+    }
+
+    // ==========================================
+    // LIVE CRYPTO SANDBOX
+    // ==========================================
+    let lastGeneratedKeyB64 = "";
+    let lastCiphertextAndTag = null;
+    let lastNonce = null;
+
+    function updateEveStatus() {
+      const isEve = document.getElementById("eveToggle").checked;
+      const alert = document.getElementById("sandboxAlert");
+      if (isEve) {
+        alert.style.display = "block";
+        alert.style.background = "rgba(244, 63, 94, 0.15)";
+        alert.style.border = "1px solid var(--rose)";
+        alert.style.color = "#fecdd3";
+        alert.style.padding = "0.75rem 1rem";
+        alert.style.borderRadius = "8px";
+        alert.innerHTML = `⚠️ <strong>Eve is Active!</strong> Photons will collapse randomly. Expected QBER &ge; 25%. Key exchange will fail security checks.`;
+      } else {
+        alert.style.display = "none";
+      }
+    }
+
+    async function runSandboxEncryption() {
+      const plaintext = document.getElementById("sandboxInput").value;
+      const isEve = document.getElementById("eveToggle").checked;
+      const outKey = document.getElementById("outKey");
+      const outHex = document.getElementById("outHex");
+      const alert = document.getElementById("sandboxAlert");
+
+      if (isEve) {
+        alert.style.display = "block";
+        alert.style.background = "rgba(244, 63, 94, 0.2)";
+        alert.style.border = "1px solid var(--rose)";
+        alert.style.color = "#fecdd3";
+        alert.innerHTML = `🚨 <strong>QUANTUM SECURITY ABORT!</strong><br>BB84 QBER measured at <strong>25.00%</strong> (Exceeds 11.0% threshold). Eavesdropping detected! Encryption key aborted.`;
+        outKey.textContent = "[TRANSMISSION COMPROMISED - KEY DESTROYED]";
+        outHex.textContent = "[ENCRYPTION ABORTED DUE TO HIGH QBER]";
+        return;
+      }
+
+      // Generate 256-bit AES Key via WebCrypto
+      const key = await window.crypto.subtle.generateKey(
+        { name: "AES-GCM", length: 256 },
+        true,
+        ["encrypt", "decrypt"]
+      );
+
+      // Export key bytes & Base64
+      const rawKey = await window.crypto.subtle.exportKey("raw", key);
+      const keyBytes = new Uint8Array(rawKey);
+      lastGeneratedKeyB64 = btoa(String.fromCharCode.apply(null, keyBytes));
+
+      // SHA-256 fingerprint
+      const hashBuffer = await window.crypto.subtle.digest("SHA-256", rawKey);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+      // Generate 96-bit Nonce (12 bytes)
+      lastNonce = new Uint8Array(12);
+      window.crypto.getRandomValues(lastNonce);
+
+      // Encrypt with AES-GCM
+      const encodedPlaintext = new TextEncoder().encode(plaintext);
+      const ciphertextBuffer = await window.crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: lastNonce },
+        key,
+        encodedPlaintext
+      );
+      lastCiphertextAndTag = new Uint8Array(ciphertextBuffer);
+
+      // Construct simulated .qenc bytes: Magic(6B) + Nonce(12B) + Payload
+      const magicBytes = new TextEncoder().encode("QENCv1");
+      const totalBytes = new Uint8Array(magicBytes.length + lastNonce.length + lastCiphertextAndTag.length);
+      totalBytes.set(magicBytes, 0);
+      totalBytes.set(lastNonce, magicBytes.length);
+      totalBytes.set(lastCiphertextAndTag, magicBytes.length + lastNonce.length);
+
+      // Display Key report
+      outKey.innerHTML = `<span style="color: var(--cyan); font-weight: bold;">QUANTUM_KEY_BASE64:</span>\n${lastGeneratedKeyB64}\n\n<span style="color: var(--emerald);">Fingerprint:</span> SHA256:${hashHex}\n<span style="color: var(--purple);">BB84 Status:</span> SECURE (QBER = 0.0%)`;
+
+      // Display Hex Dump
+      const hexDump = Array.from(totalBytes.slice(0, 64))
+        .map((b, i) => {
+          let hex = b.toString(16).padStart(2, '0').toUpperCase();
+          if (i < 6) return `<span style="color: var(--cyan); font-weight: bold;">${hex}</span>`;
+          if (i < 18) return `<span style="color: var(--purple); font-weight: bold;">${hex}</span>`;
+          if (i >= totalBytes.length - 16) return `<span style="color: var(--amber); font-weight: bold;">${hex}</span>`;
+          return `<span style="color: var(--emerald);">${hex}</span>`;
+        })
+        .join(' ');
+
+      outHex.innerHTML = `Container Size: ${totalBytes.length} Bytes\nLegend: <span style="color: var(--cyan)">Header</span> | <span style="color: var(--purple)">Nonce</span> | <span style="color: var(--emerald)">Ciphertext</span> | <span style="color: var(--amber)">Tag</span>\n\n${hexDump} ...`;
+
+      alert.style.display = "block";
+      alert.style.background = "rgba(16, 185, 129, 0.15)";
+      alert.style.border = "1px solid var(--emerald)";
+      alert.style.color = "#a7f3d0";
+      alert.innerHTML = `✓ <strong>Encryption Successful!</strong> Key generated with 100% quantum fidelity. Container packed with QENCv1 header.`;
+    }
+
+    async function testDecryption() {
+      const alert = document.getElementById("sandboxAlert");
+      if (!lastGeneratedKeyB64 || !lastCiphertextAndTag) {
+        alert.style.display = "block";
+        alert.style.background = "rgba(245, 158, 11, 0.15)";
+        alert.style.border = "1px solid var(--amber)";
+        alert.style.color = "#fde68a";
+        alert.innerHTML = `⚠️ Run encryption first before attempting decryption!`;
+        return;
+      }
+
+      try {
+        const keyBytes = Uint8Array.from(atob(lastGeneratedKeyB64), c => c.charCodeAt(0));
+        const cryptoKey = await window.crypto.subtle.importKey(
+          "raw",
+          keyBytes,
+          { name: "AES-GCM" },
+          false,
+          ["decrypt"]
+        );
+
+        const decryptedBuffer = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: lastNonce },
+          cryptoKey,
+          lastCiphertextAndTag
+        );
+
+        const restoredText = new TextDecoder().decode(decryptedBuffer);
+        alert.style.display = "block";
+        alert.style.background = "rgba(16, 185, 129, 0.2)";
+        alert.style.border = "1px solid var(--emerald)";
+        alert.style.color = "#a7f3d0";
+        alert.innerHTML = `🔓 <strong>Decryption Authenticated!</strong><br>GHASH Tag Verified. Restored Plaintext: <em>"${restoredText}"</em>`;
+      } catch (err) {
+        alert.style.display = "block";
+        alert.style.background = "rgba(244, 63, 94, 0.2)";
+        alert.style.border = "1px solid var(--rose)";
+        alert.style.color = "#fecdd3";
+        alert.innerHTML = `🚨 <strong>Decryption Failed!</strong> GHASH authentication tag check failed or invalid key.`;
+      }
+    }
+  </script>
+</body>
+</html>
