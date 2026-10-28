@@ -1,6 +1,6 @@
 """
 QuantumVault - Modern Quantum Cryptographic GUI Application
-Simulates Quantum Superposition (Qiskit 2.x) and BB84 Key Distribution,
+Leverages Quantum Superposition (Qiskit 2.x Hadamard Superposition Engine),
 AES-256-GCM Authenticated Encryption, and DoD 5220.22-M 3-Pass File Shredding.
 """
 
@@ -257,11 +257,10 @@ class EncryptWorker(QThread):
     finished = pyqtSignal(dict)
     failed = pyqtSignal(str)
 
-    def __init__(self, file_path: str, shred_original: bool, use_bb84: bool):
+    def __init__(self, file_path: str, shred_original: bool):
         super().__init__()
         self.file_path = file_path
         self.shred_original = shred_original
-        self.use_bb84 = use_bb84
 
     def run(self):
         try:
@@ -270,10 +269,7 @@ class EncryptWorker(QThread):
 
             cryptor = QuantumFileCryptor()
 
-            if self.use_bb84:
-                self.step_changed.emit(35, "📡 Simulating BB84 Quantum Key Exchange & QBER Eavesdropping Check...")
-            else:
-                self.step_changed.emit(35, "🎲 Sampling Quantum Superposition Measurement Collapses...")
+            self.step_changed.emit(35, "⚛️ Sampling Quantum Superposition Measurement Collapses...")
             time.sleep(0.2)
 
             self.step_changed.emit(65, "🔐 Encrypting Payload with AES-256-GCM Authenticated Cipher...")
@@ -287,8 +283,7 @@ class EncryptWorker(QThread):
 
             enc_path, key_path, metadata = cryptor.encrypt_file(
                 self.file_path,
-                shred_original=self.shred_original,
-                use_bb84=self.use_bb84
+                shred_original=self.shred_original
             )
 
             self.step_changed.emit(95, "🔑 Exporting Secret Quantum Key Report (.txt)...")
@@ -511,7 +506,7 @@ class QuantumVaultApp(QMainWindow):
         title_label.setObjectName("AppTitle")
         title_box.addWidget(title_label)
 
-        sub_label = QLabel("Qiskit Superposition Entropy • BB84 Protocol • AES-256-GCM • DoD 3-Pass Shredder")
+        sub_label = QLabel("Qiskit Superposition Entropy • AES-256-GCM • DoD 3-Pass Shredder")
         sub_label.setObjectName("AppSubtitle")
         title_box.addWidget(sub_label)
 
@@ -598,10 +593,7 @@ class QuantumVaultApp(QMainWindow):
         self.chk_shred.setToolTip("Overwrites physical disk sectors with 0x00, 0xFF, and random noise before unlinking.")
         opts_layout.addWidget(self.chk_shred)
 
-        self.chk_bb84 = QCheckBox("⚛️ BB84 Quantum Key Exchange")
-        self.chk_bb84.setChecked(True)
-        self.chk_bb84.setToolTip("Simulates Alice & Bob measurement bases, sifting, and QBER eavesdropper detection.")
-        opts_layout.addWidget(self.chk_bb84)
+
 
         layout.addWidget(opts_frame)
 
@@ -698,9 +690,8 @@ class QuantumVaultApp(QMainWindow):
         self.enc_status_label.setText("Preparing Quantum Simulation...")
 
         shred = self.chk_shred.isChecked()
-        bb84 = self.chk_bb84.isChecked()
 
-        self.active_worker = EncryptWorker(file_path, shred, bb84)
+        self.active_worker = EncryptWorker(file_path, shred)
         self.active_worker.step_changed.connect(self._on_enc_step)
         self.active_worker.finished.connect(self._on_enc_finished)
         self.active_worker.failed.connect(self._on_enc_failed)
@@ -724,7 +715,7 @@ class QuantumVaultApp(QMainWindow):
             f"<b>🔒 Encrypted Container:</b> {os.path.basename(self.last_enc_path)}<br>"
             f"<b>🔑 Key Report File:</b> {os.path.basename(self.last_key_path)}<br>"
             f"<b>💥 Shredder Action:</b> {shred_status}<br>"
-            f"<b>📡 BB84 QBER:</b> {q_metrics.get('qber', '0.00%')} ({q_metrics.get('channel_status', 'SECURE')})<br>"
+            f"<b>⚛️ Quantum Mode:</b> Superposition State {q_metrics.get('superposition_state', '(|0⟩ + |1⟩)/√2')}<br>"
             f"<b>🧬 SHA-256 Key Fingerprint:</b> {meta.get('key_hash')[:32]}..."
         )
         self.enc_details_label.setText(details)

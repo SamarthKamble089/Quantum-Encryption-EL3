@@ -294,16 +294,12 @@ class CryptoWorker(QThread):
                 self.progress_signal.emit(40)
                 time.sleep(0.3)
 
-                use_bb84 = self.kwargs.get("use_bb84", True)
                 shred = self.kwargs.get("shred_original", True)
-
-                if use_bb84:
-                    self.log_signal.emit("📡 [BB84 QKD] Executing Quantum Key Distribution Protocol between Alice & Bob...")
+                self.log_signal.emit("🎲 [SUPERPOSITION ENTROPY] Measuring 16-qubit wavefunction collapse to derive 256-bit key...")
                 
                 enc_path, key_path, meta = self.cryptor.encrypt_file(
                     self.target_path,
-                    shred_original=shred,
-                    use_bb84=use_bb84
+                    shred_original=shred
                 )
                 self.progress_signal.emit(70)
                 
@@ -323,10 +319,9 @@ class CryptoWorker(QThread):
 
             elif self.mode == "encrypt_folder":
                 self.log_signal.emit(f"⚡ [QUANTUM ENGINE] Encrypting directory contents: {self.target_path}")
-                use_bb84 = self.kwargs.get("use_bb84", True)
                 shred = self.kwargs.get("shred_original", True)
 
-                results = self.cryptor.encrypt_folder(self.target_path, shred_original=shred, use_bb84=use_bb84)
+                results = self.cryptor.encrypt_folder(self.target_path, shred_original=shred)
                 self.progress_signal.emit(100)
                 self.log_signal.emit(f"✅ Encrypted {len(results)} file(s) in folder.")
                 self.finished_signal.emit(True, f"Encrypted {len(results)} files in selected folder.")
@@ -507,23 +502,16 @@ class QuantumVaultApp(QMainWindow):
         self.chk_gen_key.setChecked(True)
         self.chk_gen_key.setEnabled(False)  # Always required so key is available
 
-        # Algorithm Radio
+        # Algorithm Mode Info
         algo_layout = QHBoxLayout()
-        algo_label = QLabel("Quantum Mode:")
-        algo_label.setStyleSheet("color: #CBD5E1;")
+        algo_label = QLabel("Quantum Engine:")
+        algo_label.setStyleSheet("color: #94A3B8; font-weight: bold;")
 
-        self.radio_bb84 = QRadioButton("BB84 Quantum Key Distribution (QKD Protocol)")
-        self.radio_bb84.setChecked(True)
-
-        self.radio_qrng = QRadioButton("Quantum Superposition Statevector (Hadamard QRNG)")
-
-        self.algo_group = QButtonGroup()
-        self.algo_group.addButton(self.radio_bb84)
-        self.algo_group.addButton(self.radio_qrng)
+        self.lbl_mode_info = QLabel("⚛️ Pure Quantum Superposition (Hadamard H|0⟩ Statevector)")
+        self.lbl_mode_info.setStyleSheet("color: #00F0FF; font-weight: bold;")
 
         algo_layout.addWidget(algo_label)
-        algo_layout.addWidget(self.radio_bb84)
-        algo_layout.addWidget(self.radio_qrng)
+        algo_layout.addWidget(self.lbl_mode_info)
         algo_layout.addStretch()
 
         opt_layout.addWidget(self.chk_shred)
@@ -633,13 +621,13 @@ class QuantumVaultApp(QMainWindow):
 
         layout.addWidget(card_circuit)
 
-        metrics_box = QGroupBox("BB84 Quantum Key Distribution Channel Metrics")
+        metrics_box = QGroupBox("Quantum Superposition & Entropy Metrics")
         m_layout = QHBoxLayout(metrics_box)
 
-        card1 = self.make_metric_card("BB84 Sifting Efficiency", "49.8%", "#00F0FF")
-        card2 = self.make_metric_card("Quantum Error Rate (QBER)", "0.00%", "#10B981")
-        card3 = self.make_metric_card("Channel Security", "SECURE", "#34D399")
-        card4 = self.make_metric_card("Key Entropy Score", "8.00 bits/byte", "#8B5CF6")
+        card1 = self.make_metric_card("Superposition State", "(|0⟩ + |1⟩)/√2", "#00F0FF")
+        card2 = self.make_metric_card("Quantum Register", "16 Qubits (Hadamard)", "#10B981")
+        card3 = self.make_metric_card("Collapse Randomness", "Non-deterministic", "#34D399")
+        card4 = self.make_metric_card("Entropy Score", "8.00 bits/byte", "#8B5CF6")
 
         m_layout.addWidget(card1)
         m_layout.addWidget(card2)
@@ -722,7 +710,6 @@ class QuantumVaultApp(QMainWindow):
 
         is_folder = os.path.isdir(target_path)
         shred = self.chk_shred.isChecked()
-        use_bb84 = self.radio_bb84.isChecked()
 
         if shred:
             reply = QMessageBox.question(
@@ -746,8 +733,7 @@ class QuantumVaultApp(QMainWindow):
             mode=mode,
             cryptor=self.cryptor,
             target_path=target_path,
-            shred_original=shred,
-            use_bb84=use_bb84
+            shred_original=shred
         )
         self.worker.log_signal.connect(self.log_enc)
         self.worker.progress_signal.connect(self.progress_enc.setValue)

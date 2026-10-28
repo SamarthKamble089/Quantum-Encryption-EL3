@@ -17,18 +17,25 @@ import sys
 import argparse
 from typing import Optional
 
+# Ensure utf-8 output on Windows consoles
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 from quantum_crypto import QuantumFileCryptor, SecureShredder
 
 def main():
     parser = argparse.ArgumentParser(
-        description="QuantumVault - Quantum Cryptographic File Encryption & Erasure System"
+        description="QuantumVault - Quantum Cryptographic File Encryption & Erasure System (Superposition-Powered)"
     )
     parser.add_argument("--cli", action="store_true", help="Force CLI mode instead of launching PyQt6 GUI")
     parser.add_argument("-e", "--encrypt", type=str, help="Path to file or directory to encrypt")
     parser.add_argument("-d", "--decrypt", type=str, help="Path to .qenc file or directory to decrypt")
     parser.add_argument("-k", "--key", type=str, help="Path to _quantum_key.txt file or Base64 key string")
     parser.add_argument("--no-shred", action="store_true", help="Do not secure-shred original file after encryption")
-    parser.add_argument("--no-bb84", action="store_true", help="Use pure QRNG superposition instead of BB84 protocol")
     parser.add_argument("--delete-qenc", action="store_true", help="Delete .qenc file after successful decryption")
     parser.add_argument("--dir", type=str, help="Initial working directory for GUI workspace tree")
 
@@ -55,7 +62,6 @@ def run_cli(args):
     if args.encrypt:
         target = args.encrypt
         shred = not args.no_shred
-        use_bb84 = not args.no_bb84
 
         if not os.path.exists(target):
             print(f"❌ Error: Target file or folder does not exist: {target}")
@@ -66,14 +72,14 @@ def run_cli(args):
         print(f"==================================================")
         print(f"Target Path    : {target}")
         print(f"Secure Shred   : {shred} (DoD 5220.22-M 3-Pass Overwrite)")
-        print(f"Quantum Mode   : {'BB84 QKD Protocol' if use_bb84 else 'Hadamard Superposition QRNG'}")
+        print(f"Quantum Mode   : Quantum Superposition Engine (Hadamard H|0>)")
         print(f"--------------------------------------------------")
 
         if os.path.isdir(target):
-            results = cryptor.encrypt_folder(target, shred_original=shred, use_bb84=use_bb84)
+            results = cryptor.encrypt_folder(target, shred_original=shred)
             print(f"✅ Successfully encrypted {len(results)} files in folder.")
         else:
-            enc_path, key_path, meta = cryptor.encrypt_file(target, shred_original=shred, use_bb84=use_bb84)
+            enc_path, key_path, meta = cryptor.encrypt_file(target, shred_original=shred)
             print(f"✅ File Encrypted Successfully!")
             print(f"🔒 Encrypted File : {enc_path}")
             print(f"🔑 Quantum Key TXT: {key_path}")

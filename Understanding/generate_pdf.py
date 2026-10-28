@@ -44,7 +44,7 @@ def generate_pdf():
         "5. Key File Specification (`_quantum_key.txt`)": "5-key-file-specification-_quantum_keytxt",
         "6. Mathematical & Quantum Foundations": "6-mathematical--quantum-foundations",
         "Hadamard Superposition": "hadamard-superposition",
-        "BB84 QKD Protocol, Sifting & QBER Calculation": "bb84-qkd-protocol-sifting--qber-calculation",
+        "Quantum Superposition Key Sampling": "quantum-superposition-key-sampling",
         "Galois/Counter Mode (GCM) GHASH Authentication Polynomial": "galoiscounter-mode-gcm-ghash-authentication-polynomial",
         "DoD 5220.22-M Overwrite Standard": "dod-522022-m-overwrite-standard",
         "7. Security Guarantees & Tamper Resistance": "7-security-guarantees--tamper-resistance",
@@ -418,7 +418,7 @@ def generate_pdf():
     </div>
     <h1>⚛️ QuantumVault: Complete Technical Workflow</h1>
     <div style="font-size: 9pt; color: #64748b;">
-      <strong>Scope:</strong> End-to-End Cryptographic Architecture, BB84 Quantum Protocol, Galois Field Verification, Container Structure, and Secure Shredding.
+      <strong>Scope:</strong> End-to-End Cryptographic Architecture, Quantum Superposition Engine, Galois Field Verification, Container Structure, and Secure Shredding.
     </div>
   </div>
 

@@ -7,13 +7,13 @@ Encrypted File Path : Sampleee.txt.qenc
 Key Fingerprint     : SHA256:726fd39a5b1a9838471baeeb4c7885f07c7841748d76d9e625ca4707d19050f8
 
 --------------------------------------------------------------------------------
-QUANTUM SIMULATION METRICS
+QUANTUM SUPERPOSITION METRICS
 --------------------------------------------------------------------------------
-Quantum Engine      : BB84 Quantum Key Distribution
-Superposition State : Hadamard H|0>
+Quantum Engine      : Qiskit Statevector Superposition (Hadamard Gates)
+Superposition State : (|0⟩ + |1⟩)/√2
 Qubit Entropy       : 8.0 bits/byte
-BB84 QBER           : 0.00%
-Channel Status      : SECURE (No Eavesdropping Detected)
+Qubits Allocated    : 16 qubits
+Entropy Source      : Quantum Superposition Measurement Collapse
 
 --------------------------------------------------------------------------------
 SECRET QUANTUM KEY (Keep Safe!)

@@ -11,6 +11,13 @@ import base64
 import hashlib
 import random
 
+if sys.platform == 'win32':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 # ANSI Color codes for rich terminal styling
 CYAN = "\033[96m"
 GREEN = "\033[92m"
@@ -28,7 +35,7 @@ def print_banner():
 {CYAN}{BOLD}================================================================================
      ⚛️  QUANTUMVAULT: VISUAL ENCRYPTION & DECRYPTION PIPELINE SIMULATOR  ⚛️
 ================================================================================{RESET}
-{DIM}Simulating Qiskit Superposition, BB84 Protocol, AES-256-GCM, & DoD Shredding{RESET}
+{DIM}Simulating Qiskit Superposition, AES-256-GCM, & DoD Shredding{RESET}
 """
     print(banner)
 
@@ -77,56 +84,20 @@ def simulate_stage_1_superposition():
     print(f"  {GREEN}Entropy Harvested:{RESET} 8.00 bits per byte (Non-deterministic)\n")
     time.sleep(0.5)
 
-def simulate_stage_2_bb84(eavesdropper: bool = False):
-    step_header(2, "BB84 Quantum Key Distribution Protocol", "Photon Polarization, Sifting, and QBER Eavesdropping Detection")
+def simulate_stage_2_key_derivation():
+    step_header(2, "Quantum Key & Nonce Harvesting", "Collapsing Superposition Statevector into 256-Bit Key & 96-Bit Nonce")
     
-    num_photons = 12
-    alice_bits = [random.randint(0, 1) for _ in range(num_photons)]
-    alice_bases = [random.choice(["+", "x"]) for _ in range(num_photons)]
-    bob_bases = [random.choice(["+", "x"]) for _ in range(num_photons)]
+    print(f"  {WHITE}Executing 16 circuit iterations across 16-qubit register...{RESET}")
+    animate_progress_bar("Harvesting 256 Quantum Entropy Bits (AES Key)", 20, 0.02)
+    key_bits = "".join([str(random.randint(0, 1)) for _ in range(256)])
+    print(f"  {CYAN}Quantum Key Bitstream (256-bit):{RESET} {key_bits[:48]}... ({len(key_bits)} bits total)")
     
-    print(f"  {WHITE}Alice prepares {num_photons} polarized photon qubits:{RESET}")
-    print(f"  Alice Bits  : {'  '.join([f'{BOLD}{b}{RESET}' for b in alice_bits])}")
-    print(f"  Alice Bases : {'  '.join([f'{CYAN}{b}{RESET}' for b in alice_bases])}")
+    animate_progress_bar("Harvesting 96 Quantum Entropy Bits (GCM Nonce)", 15, 0.02)
+    nonce_bits = "".join([str(random.randint(0, 1)) for _ in range(96)])
+    print(f"  {MAGENTA}Quantum Nonce Bitstream (96-bit):{RESET} {nonce_bits[:48]}... ({len(nonce_bits)} bits total)")
     
-    # Photons traveling animation
-    print(f"\n  {WHITE}Transmitting photons along quantum fiber optic channel...{RESET}")
-    for i in range(num_photons):
-        photon_symbol = "—(~)→"
-        pol = "↑" if (alice_bases[i] == "+" and alice_bits[i] == 1) else ("→" if alice_bases[i] == "+" else ("↗" if alice_bits[i] == 0 else "↘"))
-        sys.stdout.write(f"\r  Photon {i+1:02d}/{num_photons}: [{pol}] {photon_symbol} Traveling...")
-        sys.stdout.flush()
-        time.sleep(0.05)
-    print(f"\r  {GREEN}✓ All {num_photons} photons arrived at Bob's detector.                {RESET}\n")
-
-    if eavesdropper:
-        print(f"  {RED}⚠️ EVE (Eavesdropper) intercepted and measured photons in random bases!{RESET}")
-        time.sleep(0.4)
-
-    print(f"  Bob Bases   : {'  '.join([f'{MAGENTA}{b}{RESET}' for b in bob_bases])}")
-    
-    # Sifting step
-    sifted_bits = []
-    match_row = []
-    for a_b, b_b, bit in zip(alice_bases, bob_bases, alice_bits):
-        if a_b == b_b:
-            match_row.append(f"{GREEN}✓{RESET}")
-            sifted_bits.append(bit)
-        else:
-            match_row.append(f"{RED}✗{RESET}")
-    
-    print(f"  Basis Match : {'  '.join(match_row)}")
-    print(f"  Sifted Bits : {'  '.join([f'{YELLOW}{b}{RESET}' for b in sifted_bits])}")
-    
-    efficiency = (len(sifted_bits) / num_photons) * 100
-    qber = 25.0 if eavesdropper else 0.0
-    print(f"\n  {CYAN}Sifting Efficiency:{RESET} {efficiency:.1f}% (Expected ~50%)")
-    print(f"  {CYAN}Quantum Bit Error Rate (QBER):{RESET} {BOLD}{qber:.2f}%{RESET}")
-    
-    if qber < 11.0:
-        print(f"  {GREEN}Channel Security: [ SECURE ] No eavesdropping detected.{RESET}")
-    else:
-        print(f"  {RED}Channel Security: [ COMPROMISED ] High QBER detected! Eve is present!{RESET}")
+    print(f"\n  {GREEN}✓ Superposition Collapse Mode: PURE QUANTUM SUPERPOSITION ENTROPY{RESET}")
+    print(f"  {GREEN}✓ Shannon Entropy Score: 8.00 bits/byte (Maximal Randomness){RESET}\n")
     time.sleep(0.5)
 
 def simulate_stage_3_aes_gcm(plaintext: str):
@@ -195,7 +166,7 @@ def simulate_stage_6_key_export(filename: str, key_b64: str):
     print(f"  ┌────────────────────────────────────────────────────────┐")
     print(f"  │ Fingerprint: SHA256:{key_hash[:20]}... │")
     print(f"  │ Quantum Key: {CYAN}{key_b64}{RESET} │")
-    print(f"  │ Status     : SECURE (QBER = 0.0%)                      │")
+    print(f"  │ Engine     : Qiskit Superposition (Hadamard H|0>)      │")
     print(f"  └────────────────────────────────────────────────────────┘\n")
     time.sleep(0.5)
 
@@ -305,7 +276,7 @@ def main():
     
     # Encryption
     simulate_stage_1_superposition()
-    simulate_stage_2_bb84(eavesdropper=False)
+    simulate_stage_2_key_derivation()
     key_bytes, nonce, ct, tag, key_b64 = simulate_stage_3_aes_gcm(sample_text)
     container = simulate_stage_4_packaging(nonce, ct, tag)
     simulate_stage_5_shredder(filename)

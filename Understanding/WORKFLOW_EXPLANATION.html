@@ -275,7 +275,7 @@
     </div>
     <h1>⚛️ QuantumVault: Complete Technical Workflow</h1>
     <div style="font-size: 9pt; color: #64748b;">
-      <strong>Scope:</strong> End-to-End Cryptographic Architecture, BB84 Quantum Protocol, Galois Field Verification, Container Structure, and Secure Shredding.
+      <strong>Scope:</strong> End-to-End Cryptographic Architecture, Quantum Superposition Engine, Galois Field Verification, Container Structure, and Secure Shredding.
     </div>
   </div>
 
@@ -317,7 +317,7 @@ It covers the quantum state mechanics, key distribution protocols, authenticated
 <li><a href="#6-mathematical--quantum-foundations">Mathematical &amp; Quantum Foundations</a>
 <ul>
 <li><a href="#hadamard-superposition">Hadamard Superposition</a></li>
-<li><a href="#bb84-qkd-protocol-sifting--qber-calculation">BB84 QKD Protocol, Sifting &amp; QBER Calculation</a></li>
+<li><a href="#quantum-superposition-key-sampling">Quantum Superposition Key Sampling</a></li>
 <li><a href="#galoiscounter-mode-gcm-ghash-authentication-polynomial">Galois/Counter Mode (GCM) GHASH Authentication Polynomial</a></li>
 <li><a href="#dod-522022-m-overwrite-standard">DoD 5220.22-M Overwrite Standard</a></li>
 </ul>
@@ -349,13 +349,13 @@ It covers the quantum state mechanics, key distribution protocols, authenticated
 │      QUANTUM ENGINE      │ │ AES-256-GCM   │ │      SECURE SHREDDER      │
 │   class QuantumEngine    │ │ Cryptography  │ │   class SecureShredder    │
 │ • Qiskit Superposition   │ │ AEAD Cipher   │ │ • DoD 5220.22-M 3-Pass    │
-│ • BB84 Protocol Simulator│ │ • 256-bit Key │ │ • 0x00, 0xFF, PRNG Noise  │
-│ • Basis Sifting &amp; QBER   │ │ • 96-bit Nonce│ │ • fsync() &amp; 0-byte unlink │
+│ • 16-Qubit Register      │ │ • 256-bit Key │ │ • 0x00, 0xFF, PRNG Noise  │
+│ • Wavefunction Collapse  │ │ • 96-bit Nonce│ │ • fsync() &amp; 0-byte unlink │
 └──────────────────────────┘ └───────────────┘ └───────────────────────────┘
 </code></pre>
 <p><a id="module-responsibilities"></a><a name="module-responsibilities"></a><h3 id="module-responsibilities" class="section-heading">Module Responsibilities:</h3></p>
 <ul>
-<li>[<code>QuantumEngine</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py#L26-L149): Generates true non-deterministic entropy via Qiskit 2.x statevector simulation or executes the BB84 Quantum Key Distribution protocol.</li>
+<li>[<code>QuantumEngine</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py): Generates true non-deterministic entropy via Qiskit 2.x 16-qubit Hadamard superposition statevector simulation and measurement collapse.</li>
 <li>[<code>SecureShredder</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py#L151-L202): Performs DoD 5220.22-M multi-pass overwrites before file removal to prevent magnetic and flash remnant recovery.</li>
 <li>[<code>QuantumFileCryptor</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py#L204-L431): The cryptographic controller handling file IO, container packaging, AES-GCM operations, key file generation, and file restoration.</li>
 <li>[<code>QuantumVaultApp</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/gui_app.py#L354-L818) &amp; [<code>run_cli()</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_vault.py#L52-L111): User interfaces dispatching jobs to background worker threads.</li>
@@ -370,7 +370,7 @@ It covers the quantum state mechanics, key distribution protocols, authenticated
 [Step 1: Check File Exists]
          │
          ▼
-[Step 2: Generate 256-bit Key via BB84 or Superposition]
+[Step 2: Generate 256-bit Key via Quantum Superposition]
          │
          ▼
 [Step 3: Generate 96-bit Quantum Nonce]
@@ -392,35 +392,19 @@ It covers the quantum state mechanics, key distribution protocols, authenticated
 </code></pre>
 <p><a id="phase-1-input-target-validation"></a><a name="phase-1-input-target-validation"></a><h3 id="phase-1-input-target-validation" class="section-heading">Phase 1: Input Target Validation</h3></p>
 <ol>
-<li>Caller calls <code>encrypt_file(file_path, shred_original=True, use_bb84=True)</code>.</li>
+<li>Caller calls <code>encrypt_file(file_path, shred_original=True)</code>.</li>
 <li>Validates that <code>file_path</code> exists on disk. If not, raises <code>FileNotFoundError</code>.</li>
 </ol>
 <p><a id="phase-2-quantum-entropy--key-generation"></a><a name="phase-2-quantum-entropy--key-generation"></a><h3 id="phase-2-quantum-entropy--key-generation" class="section-heading">Phase 2: Quantum Entropy &amp; Key Generation</h3>
-Depending on the user's selected mode (<code>use_bb84=True</code> or <code>False</code>):</p>
-<ul>
-<li><strong>Mode A: BB84 Quantum Key Distribution Protocol (<code>use_bb84=True</code>)</strong>:
+The key is derived entirely through <strong>Quantum Superposition</strong>:</p>
 <ol>
-<li><strong>Alice State Preparation</strong>: Generates 512 raw random bits and 512 random measurement bases ($0 = +$ rectilinear, $1 = \times$ diagonal) using Hadamard superposition circuits.</li>
-<li><strong>Quantum Transmission</strong>: Simulates photon polarization over an optical channel:
-<ul>
-<li>Rectilinear ($+$): $0 \to |0\rangle$, $1 \to |1\rangle$</li>
-<li>Diagonal ($\times$): $0 \to |+\rangle$, $1 \to |-\rangle$</li>
-</ul>
+<li><strong>Circuit Register Setup</strong>: Initializes a 16-qubit register using Qiskit 2.x <code>QuantumCircuit(16)</code>.</li>
+<li><strong>Hadamard Superposition Transformation</strong>: Applies Hadamard gates ($H$) across all 16 qubits:$$|\psi\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)^{\otimes 16} = \frac{1}{\sqrt{65536}} \sum_{x=0}^{65535} |x\rangle$$
 </li>
-<li><strong>Bob Measurement</strong>: Bob samples 512 independent random measurement bases. Where bases match, Bob observes Alice's bit with 100% fidelity. Where bases mismatch, quantum collapse causes 50% random uncertainty.</li>
-<li><strong>Basis Sifting</strong>: Alice and Bob communicate public basis choices (not bit values). Matching basis positions are retained (~50% retention $\approx 256$ bits).</li>
-<li><strong>QBER Eavesdropping Detection</strong>: A sacrificial 20% sample is compared. If error rate $\ge 11\%$, eavesdropping is flagged.</li>
-<li><strong>Key Packing</strong>: Remaining bits are packed into bytes. If fewer than 32 bytes remain, SHA-256 stretches them into an exact 32-byte (256-bit) symmetric key.</li>
+<li><strong>Quantum Statevector Sampling</strong>: Evaluates the <code>Statevector</code> and invokes <code>sample_memory(16)</code> to collapse the wave function across 16 circuit iterations.</li>
+<li><strong>Key Bitstream Assembly</strong>: Yields $16 \times 16 = 256$ non-deterministic quantum bits.</li>
+<li><strong>Exact 32-Byte Slicing</strong>: Converts the bitstream into a 32-byte binary key: <code>key_bytes = key_bytes[:32]</code> for AES-256-GCM.</li>
 </ol>
-</li>
-<li><strong>Mode B: Hadamard QRNG Superposition (<code>use_bb84=False</code>)</strong>:
-<ul>
-<li>Initializes a 16-qubit Qiskit <code>QuantumCircuit</code>.</li>
-<li>Applies Hadamard gates $H$ to all 16 qubits: $|\psi\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)^{\otimes 16}$.</li>
-<li>Samples statevector memory to obtain 256 non-deterministic random bits (32 bytes).</li>
-</ul>
-</li>
-</ul>
 <p><a id="phase-3-quantum-nonce-iv-generation"></a><a name="phase-3-quantum-nonce-iv-generation"></a><h3 id="phase-3-quantum-nonce-iv-generation" class="section-heading">Phase 3: Quantum Nonce (IV) Generation</h3></p>
 <ul>
 <li>To ensure Galois/Counter Mode (GCM) semantic security, a nonce must <strong>never</strong> be repeated with the same key.</li>
@@ -665,11 +649,11 @@ Key Fingerprint     : SHA256:74df27f7b902f61f6e55fffb5f45e6237cfcbd55bb95e67725b
 --------------------------------------------------------------------------------
 QUANTUM SIMULATION METRICS
 --------------------------------------------------------------------------------
-Quantum Engine      : BB84 Quantum Key Distribution
-Superposition State : Hadamard H|0&gt;
+Quantum Engine      : Qiskit Statevector Superposition (Hadamard Gates)
+Superposition State : (|0⟩ + |1⟩)/√2
 Qubit Entropy       : 8.0 bits/byte
-BB84 QBER           : 0.00%
-Channel Status      : SECURE (No Eavesdropping Detected)
+Qubits Allocated    : 16 qubits
+Entropy Source      : Quantum Superposition Measurement Collapse
 
 --------------------------------------------------------------------------------
 SECRET QUANTUM KEY (Keep Safe!)
@@ -704,27 +688,14 @@ $$H|0\rangle = \frac{1}{\sqrt{2}}|0\rangle + \frac{1}{\sqrt{2}}|1\rangle = |+\ra
 <p>For $N = 16$ qubits, the multi-qubit tensor state is:</p>
 $$|\psi\rangle = |+\rangle^{\otimes 16} = \frac{1}{\sqrt{2^{16}}} \sum_{x=0}^{2^{16}-1} |x\rangle$$
 <p>Measuring this wave function collapses it non-deterministically with uniform probability $P(x) = |\frac{1}{\sqrt{65536}}|^2 = \frac{1}{65536}$, yielding maximum Shannon entropy (8.0 bits per byte).</p>
-<p><a id="bb84-qkd-protocol-sifting--qber-calculation"></a><a name="bb84-qkd-protocol-sifting--qber-calculation"></a><h3 id="bb84-qkd-protocol-sifting--qber-calculation" class="section-heading">BB84 QKD Protocol, Sifting &amp; QBER Calculation</h3></p>
+<p><a id="quantum-superposition-key-sampling"></a><a name="quantum-superposition-key-sampling"></a><h3 id="quantum-superposition-key-sampling" class="section-heading">Quantum Superposition Key Sampling</h3></p>
 <ol>
-<li><strong>Alice States</strong>: Encodes bits $b \in \{0, 1\}$ into photon polarizations across two non-orthogonal bases:
-<ul>
-<li>Rectilinear Basis ($+$): $|0\rangle$ ($0^\circ$), $|1\rangle$ ($90^\circ$)</li>
-<li>Diagonal Basis ($\times$): $|+\rangle = \frac{|0\rangle+|1\rangle}{\sqrt{2}}$ ($+45^\circ$), $|-\rangle = \frac{|0\rangle-|1\rangle}{\sqrt{2}}$ ($-45^\circ$)</li>
-</ul>
+<li><strong>Superposition Amplitudes</strong>: A 16-qubit register is prepared in an equiprobable superposition across all basis states:$$|\psi\rangle = \frac{1}{\sqrt{2^{16}}} \sum_{x=0}^{2^{16}-1} |x\rangle$$
 </li>
-<li><strong>Bob Measurement</strong>: Selects bases independently at random.</li>
-<li><strong>Sifting Ratio</strong>: The probability of Alice and Bob choosing identical bases is:$$P(\theta_A = \theta_B) = 0.5$$
-yielding an expected sifting efficiency of ~50%.</li>
-<li><strong>Eavesdropper Detection (No-Cloning Theorem &amp; Uncertainty)</strong>:
-<ul>
-<li>If an eavesdropper (Eve) intercepts a photon, she must choose a basis to measure it.</li>
-<li>If Eve measures in $+$ when Alice prepared $\times$, she collapses the photon to $|0\rangle$ or $|1\rangle$.</li>
-<li>When Bob measures in Alice's basis $\times$, Bob gets an erroneous result with probability 50%.</li>
-<li>Across a 20% sample check, Eve's presence causes a <strong>Quantum Bit Error Rate (QBER)</strong> of ~25%.</li>
-<li>QuantumVault's security threshold is set to 11.0% (the theoretical threshold where error correction and privacy amplification become impossible):$$\text{Channel Status} = \begin{cases} \text{SECURE}, & \text{QBER} < 11.0\% \\ \text{WARNING (High QBER)}, & \text{QBER} \ge 11.0\% \end{cases}$$
+<li><strong>Born Rule Probability</strong>: The probability of measuring any specific basis state $|x\rangle$ is:$$P(x) = \left|\frac{1}{\sqrt{65536}}\right|^2 = \frac{1}{65536}$$
 </li>
-</ul>
-</li>
+<li><strong>Wavefunction Collapse</strong>: Measurement induces an irreversible state reduction, yielding independent quantum random bitstrings that cannot be determined prior to measurement.</li>
+<li><strong>Entropy Density</strong>: Because all eigenstates have equal amplitudes, the generated key stream achieves theoretical maximum Shannon entropy ($H = 8.0$ bits per byte), providing optimal cryptographic key security.</li>
 </ol>
 <p><a id="galoiscounter-mode-gcm-ghash-authentication-polynomial"></a><a name="galoiscounter-mode-gcm-ghash-authentication-polynomial"></a><h3 id="galoiscounter-mode-gcm-ghash-authentication-polynomial" class="section-heading">Galois/Counter Mode (GCM) GHASH Authentication Polynomial</h3>
 AES-GCM combines Counter Mode (CTR) for confidentiality with Galois Field polynomial hashing for authentication:</p>
@@ -819,12 +790,6 @@ Standard file deletion merely clears filesystem pointer tables (FAT/MFT/inode), 
 <td style="text-align:left">Seamless fallback to high-entropy <code>os.urandom</code></td>
 </tr>
 <tr>
-<td style="text-align:left"><strong>Encryption</strong></td>
-<td style="text-align:left">Sifted key $< 32$ bytes</td>
-<td style="text-align:left"><code>simulate_bb84_protocol()</code> L133-135</td>
-<td style="text-align:left">Stretches key deterministically via <code>hashlib.sha256()</code></td>
-</tr>
-<tr>
 <td style="text-align:left"><strong>Decryption</strong></td>
 <td style="text-align:left">Target <code>.qenc</code> file not found</td>
 <td style="text-align:left"><code>decrypt_file()</code> L340-341</td>
@@ -879,12 +844,12 @@ sequenceDiagram
     participant Shredder as SecureShredder
     participant Disk as File System
 
-    User->>App: Request Encrypt(file_path, shred=True, bb84=True)
-    App->>Cryptor: encrypt_file(file_path, shred_original=True, use_bb84=True)
+    User->>App: Request Encrypt(file_path, shred=True)
+    App->>Cryptor: encrypt_file(file_path, shred_original=True)
     
-    Cryptor->>Engine: simulate_bb84_protocol(512 bits)
-    Note over Engine: Hadamard Gates -> Photons -> Sifting -> QBER
-    Engine-->>Cryptor: 256-bit Key (32B) + QKD Metrics
+    Cryptor->>Engine: generate_quantum_bits(256 bits)
+    Note over Engine: 16-Qubit Register -> Hadamard Superposition -> Wavefunction Collapse
+    Engine-->>Cryptor: 256-bit Key (32B) + Superposition Metrics
     
     Cryptor->>Engine: generate_quantum_bits(96 bits)
     Engine-->>Cryptor: 96-bit Nonce (12B)
@@ -976,13 +941,6 @@ sequenceDiagram
 <td style="text-align:left">[<code>quantum_crypto.py</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py)</td>
 <td style="text-align:left"><code>QuantumEngine.generate_quantum_bits()</code></td>
 <td style="text-align:left">L37–80</td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>BB84 QKD Protocol</strong></td>
-<td style="text-align:left">Quantum Engine</td>
-<td style="text-align:left">[<code>quantum_crypto.py</code>](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py)</td>
-<td style="text-align:left"><code>QuantumEngine.simulate_bb84_protocol()</code></td>
-<td style="text-align:left">L81–149</td>
 </tr>
 <tr>
 <td style="text-align:left"><strong>DoD File Shredding</strong></td>

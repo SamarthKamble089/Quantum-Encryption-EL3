@@ -1,6 +1,6 @@
 """
 Quantum Cryptography Engine for QuantumVault
-Simulates Quantum Computation (Qiskit 2.x QRNG & BB84 QKD Protocol),
+Leverages Quantum Superposition (Qiskit 2.x Hadamard Gate Superposition Engine),
 AES-256-GCM Authenticated Encryption, and DoD 5220.22-M Secure File Erasure.
 """
 
@@ -13,6 +13,14 @@ import hashlib
 from typing import Tuple, Dict, Any, List, Optional
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import numpy as np
+
+# Ensure utf-8 output on Windows consoles
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 # Try importing Qiskit for quantum circuit simulation
 try:
@@ -27,7 +35,7 @@ class QuantumEngine:
     """
     Quantum Simulation Engine:
     Uses Qiskit Quantum Circuits (Hadamard Superposition) to sample quantum random bits
-    and simulates BB84 Quantum Key Distribution (QKD) protocol.
+    from quantum wavefunction measurement collapse for cryptographic key and nonce generation.
     """
 
     def __init__(self, num_qubits: int = 16):
@@ -77,75 +85,6 @@ class QuantumEngine:
                 "superposition_state": "N/A"
             }
             return random_bytes, entropy_metrics
-
-    def simulate_bb84_protocol(self, num_bits: int = 512) -> Tuple[bytes, Dict[str, Any]]:
-        """
-        Simulates BB84 Quantum Key Distribution Protocol:
-        1. Alice generates random bits and random bases (+ or x).
-        2. Bob measures in random bases (+ or x).
-        3. Basis matching sifting step.
-        4. Eavesdropping (Eve) check & Quantum Bit Error Rate (QBER) calculation.
-        """
-        num_bytes = math.ceil(num_bits / 8)
-
-        # Step 1: Alice generates raw bits and bases (0: +, 1: x)
-        alice_raw_bytes, _ = self.generate_quantum_bits(num_bytes * 8)
-        alice_bits = np.unpackbits(np.frombuffer(alice_raw_bytes, dtype=np.uint8))[:num_bits]
-
-        alice_bases_bytes, _ = self.generate_quantum_bits(num_bytes * 8)
-        alice_bases = np.unpackbits(np.frombuffer(alice_bases_bytes, dtype=np.uint8))[:num_bits]
-
-        # Step 2: Bob selects random measurement bases
-        bob_bases_bytes, _ = self.generate_quantum_bits(num_bytes * 8)
-        bob_bases = np.unpackbits(np.frombuffer(bob_bases_bytes, dtype=np.uint8))[:num_bits]
-
-        # Step 3: Bob measures qubits
-        bob_bits = np.zeros(num_bits, dtype=np.uint8)
-        for i in range(num_bits):
-            if alice_bases[i] == bob_bases[i]:
-                # Matching bases -> Bob gets Alice's bit with 100% fidelity
-                bob_bits[i] = alice_bits[i]
-            else:
-                # Mismatched bases -> Quantum uncertainty (50% chance 0, 50% chance 1)
-                bob_bits[i] = np.random.randint(0, 2)
-
-        # Step 4: Base Sifting
-        sifted_mask = (alice_bases == bob_bases)
-        alice_sifted = alice_bits[sifted_mask]
-        bob_sifted = bob_bits[sifted_mask]
-        
-        match_count = int(np.sum(sifted_mask))
-        match_ratio = (match_count / num_bits) * 100
-
-        # Step 5: Check QBER on 20% sample
-        sample_size = max(1, int(len(alice_sifted) * 0.2))
-        sample_indices = np.random.choice(len(alice_sifted), size=sample_size, replace=False)
-        
-        errors = np.sum(alice_sifted[sample_indices] != bob_sifted[sample_indices])
-        qber = (errors / sample_size) * 100.0 if sample_size > 0 else 0.0
-
-        # Remaining bits form the final quantum key
-        final_key_indices = np.setdiff1d(np.arange(len(alice_sifted)), sample_indices)
-        final_key_bits = alice_sifted[final_key_indices]
-
-        # Convert bit array to 256-bit (32 byte) key
-        packed_bytes = np.packbits(final_key_bits).tobytes()
-        if len(packed_bytes) < 32:
-            # Stretch key if needed using SHA-256 HKDF
-            key_32 = hashlib.sha256(packed_bytes).digest()
-        else:
-            key_32 = packed_bytes[:32]
-
-        qkd_metrics = {
-            "protocol": "BB84 Quantum Key Distribution",
-            "raw_qubits_sent": num_bits,
-            "sifted_bits": len(alice_sifted),
-            "sifting_efficiency": f"{match_ratio:.2f}%",
-            "qber": f"{qber:.2f}%",
-            "channel_status": "SECURE (No Eavesdropping Detected)" if qber < 11.0 else "WARNING (High QBER)",
-            "final_key_bits": 256
-        }
-        return key_32, qkd_metrics
 
 
 class SecureShredder:
@@ -203,7 +142,7 @@ class SecureShredder:
 
 class QuantumFileCryptor:
     """
-    Combines Quantum Engine, AES-256-GCM Encryption, and Secure Shredding.
+    Combines Quantum Superposition Engine, AES-256-GCM Encryption, and Secure Shredding.
     Encrypts files/folders, exports keys to text files, and handles decryption.
     """
 
@@ -215,11 +154,10 @@ class QuantumFileCryptor:
     def encrypt_file(
         self,
         file_path: str,
-        shred_original: bool = True,
-        use_bb84: bool = True
+        shred_original: bool = True
     ) -> Tuple[str, str, Dict[str, Any]]:
         """
-        Encrypts a single file using a Quantum-generated key.
+        Encrypts a single file using a Quantum-generated key derived from quantum superposition.
         Replaces the original file with <file_path>.qenc (or keeps original if shred_original=False).
         Generates a key TXT file <file_path>_quantum_key.txt.
 
@@ -228,12 +166,9 @@ class QuantumFileCryptor:
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"Source file not found: {file_path}")
 
-        # 1. Generate Quantum Key & Nonce
-        if use_bb84:
-            key_bytes, q_metrics = self.q_engine.simulate_bb84_protocol(num_bits=512)
-        else:
-            key_bytes, q_metrics = self.q_engine.generate_quantum_bits(num_bits=256)
-            key_bytes = key_bytes[:32]
+        # 1. Generate Quantum Key & Nonce via Superposition
+        key_bytes, q_metrics = self.q_engine.generate_quantum_bits(num_bits=256)
+        key_bytes = key_bytes[:32]
 
         nonce_bytes, _ = self.q_engine.generate_quantum_bits(num_bits=96)
         nonce_bytes = nonce_bytes[:12]
@@ -274,7 +209,7 @@ class QuantumFileCryptor:
                 f.write(ciphertext_and_tag)
 
         # 5. Export Key to Text File (.txt)
-        key_b64 = base64.b64encode(key_bytes).decode('utf-8')
+        key_b64 = base64.b64decode if False else base64.b64encode(key_bytes).decode('utf-8')
         key_hash = hashlib.sha256(key_bytes).hexdigest()
         key_txt_path = os.path.splitext(file_path)[0] + "_quantum_key.txt"
         
@@ -289,13 +224,14 @@ Encrypted File Path : {os.path.basename(enc_file_path)}
 Key Fingerprint     : SHA256:{key_hash}
 
 --------------------------------------------------------------------------------
-QUANTUM SIMULATION METRICS
+QUANTUM SUPERPOSITION METRICS
 --------------------------------------------------------------------------------
-Quantum Engine      : {q_metrics.get('engine', q_metrics.get('protocol', 'Qiskit Simulator'))}
-Superposition State : {q_metrics.get('superposition_state', 'Hadamard H|0>')}
+Quantum Engine      : {q_metrics.get('engine', 'Qiskit Statevector Superposition (Hadamard Gates)')}
+Superposition State : {q_metrics.get('superposition_state', '(|0⟩ + |1⟩)/√2')}
 Qubit Entropy       : {q_metrics.get('entropy_per_byte', 8.0)} bits/byte
-BB84 QBER           : {q_metrics.get('qber', 'N/A')}
-Channel Status      : {q_metrics.get('channel_status', 'SECURE')}
+Qubits Allocated    : {q_metrics.get('qubits', self.q_engine.num_qubits)} qubits
+Entropy Source      : Quantum Superposition Measurement Collapse
+Key Length          : 256 bits (AES-256)
 
 --------------------------------------------------------------------------------
 SECRET QUANTUM KEY (Keep Safe!)
@@ -394,8 +330,7 @@ To decrypt the encrypted file ({os.path.basename(enc_file_path)}):
     def encrypt_folder(
         self,
         folder_path: str,
-        shred_original: bool = True,
-        use_bb84: bool = True
+        shred_original: bool = True
     ) -> List[Tuple[str, str, Dict[str, Any]]]:
         """
         Recursively encrypts all files inside a target folder.
@@ -407,7 +342,7 @@ To decrypt the encrypted file ({os.path.basename(enc_file_path)}):
                 if file.endswith(".qenc") or file.endswith("_quantum_key.txt") or file.endswith(".qenc_tmp"):
                     continue
                 file_path = os.path.join(root, file)
-                res = self.encrypt_file(file_path, shred_original=shred_original, use_bb84=use_bb84)
+                res = self.encrypt_file(file_path, shred_original=shred_original)
                 results.append(res)
         return results
 
@@ -432,7 +367,7 @@ To decrypt the encrypted file ({os.path.basename(enc_file_path)}):
 
 # Self-test block when run directly
 if __name__ == "__main__":
-    print("=== Testing Quantum Crypto Engine ===")
+    print("=== Testing Quantum Crypto Engine (Superposition Only) ===")
     cryptor = QuantumFileCryptor()
     test_file = "test_sample_data.txt"
     
@@ -440,7 +375,7 @@ if __name__ == "__main__":
         f.write("Secret Message Encrypted by Quantum Computation Superposition Simulation!")
 
     print(f"Created test file: {test_file}")
-    enc_path, key_path, meta = cryptor.encrypt_file(test_file, shred_original=True, use_bb84=True)
+    enc_path, key_path, meta = cryptor.encrypt_file(test_file, shred_original=True)
     print(f"Encrypted File: {enc_path}")
     print(f"Key File      : {key_path}")
     print(f"Key Fingerprint: {meta['key_hash']}")

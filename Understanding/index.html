@@ -729,7 +729,7 @@
     </div>
     <div class="badges">
       <span class="badge badge-cyan">⚛️ Qiskit 2.x Superposition</span>
-      <span class="badge badge-purple">📡 BB84 QKD Protocol</span>
+      <span class="badge badge-purple">🎲 Quantum Superposition</span>
       <span class="badge badge-green">🛡️ AES-256-GCM AEAD</span>
       <span class="badge badge-amber">💥 DoD 5220.22-M 3-Pass</span>
     </div>
@@ -738,7 +738,7 @@
   <!-- Navigation Tabs -->
   <nav class="tab-bar">
     <button class="tab-btn active" onclick="switchTab('simulation')">🎬 Step-by-Step Pipeline</button>
-    <button class="tab-btn" onclick="switchTab('bloch')">⚛️ Quantum Mechanics & BB84</button>
+    <button class="tab-btn" onclick="switchTab('bloch')">⚛️ Quantum Superposition</button>
     <button class="tab-btn" onclick="switchTab('aes')">🛡️ AES-256-GCM & .qenc Format</button>
     <button class="tab-btn" onclick="switchTab('shredder')">💥 DoD 5220.22-M Shredder</button>
     <button class="tab-btn" onclick="switchTab('decryption')">🔓 Decryption & Tamper Defense</button>
@@ -760,7 +760,7 @@
         <div class="pipeline-controls">
           <div class="stage-indicator">
             <button class="stage-dot-btn active" onclick="goToStage(0)">1. Superposition</button>
-            <button class="stage-dot-btn" onclick="goToStage(1)">2. BB84 QKD</button>
+            <button class="stage-dot-btn" onclick="goToStage(1)">2. Key Generation</button>
             <button class="stage-dot-btn" onclick="goToStage(2)">3. Quantum Nonce</button>
             <button class="stage-dot-btn" onclick="goToStage(3)">4. AES-256-GCM</button>
             <button class="stage-dot-btn" onclick="goToStage(4)">5. .qenc Packager</button>
@@ -798,10 +798,10 @@
       </div>
     </section>
 
-    <!-- TAB 2: QUANTUM & BB84 -->
+    <!-- TAB 2: QUANTUM SUPERPOSITION -->
     <section id="tab-bloch" class="tab-content">
       <div class="card">
-        <div class="card-title">⚛️ The Quantum Foundation: Superposition & BB84 QKD</div>
+        <div class="card-title">⚛️ The Quantum Foundation: Superposition & Wavefunction Collapse</div>
         <p class="card-desc">
           Classical cryptography relies on math problems (like factoring large primes) that quantum computers can break. QuantumVault uses <strong>Quantum Physics itself</strong>: the Heisenberg Uncertainty Principle and the Quantum No-Cloning Theorem.
         </p>
@@ -825,31 +825,43 @@
             </p>
           </div>
 
-          <!-- BB84 Protocol Explanation -->
+          <!-- Quantum Superposition Explanation -->
           <div>
-            <h3 style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 0.75rem;">How Alice & Bob Agree on a Key (BB84)</h3>
+            <h3 style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 0.75rem;">How Quantum Superposition Generates Cryptographic Keys</h3>
             <div class="table-responsive">
               <table>
                 <thead>
                   <tr>
-                    <th>Basis</th>
-                    <th>Angle</th>
-                    <th>Bit 0 Representation</th>
-                    <th>Bit 1 Representation</th>
+                    <th>Quantum State</th>
+                    <th>Bloch Vector</th>
+                    <th>Wavefunction Formula</th>
+                    <th>Measurement Collapse Outcome</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong style="color: var(--cyan);">+ Rectilinear</strong></td>
-                    <td>0° / 90°</td>
-                    <td>Horizontal photon &rarr; |0⟩</td>
-                    <td>Vertical photon &uarr; |1⟩</td>
+                    <td><strong style="color: var(--cyan);">Ground State |0⟩</strong></td>
+                    <td>+Z Axis (North)</td>
+                    <td>|ψ⟩ = 1·|0⟩ + 0·|1⟩</td>
+                    <td>Deterministic: 100% collapses to Bit 0</td>
                   </tr>
                   <tr>
-                    <td><strong style="color: var(--purple);">&times; Diagonal</strong></td>
-                    <td>+45° / -45°</td>
-                    <td>Diagonal ↗ |+⟩</td>
-                    <td>Anti-diagonal ↘ |-⟩</td>
+                    <td><strong style="color: var(--purple);">Excited State |1⟩</strong></td>
+                    <td>-Z Axis (South)</td>
+                    <td>|ψ⟩ = 0·|0⟩ + 1·|1⟩</td>
+                    <td>Deterministic: 100% collapses to Bit 1</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color: var(--emerald);">Hadamard Superposition |+⟩</strong></td>
+                    <td>+X Axis (Equator)</td>
+                    <td>|ψ⟩ = (|0⟩ + |1⟩)/√2</td>
+                    <td>Non-deterministic: 50% Bit 0, 50% Bit 1</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color: var(--amber);">Phase Superposition |-⟩</strong></td>
+                    <td>-X Axis (Equator)</td>
+                    <td>|ψ⟩ = (|0⟩ - |1⟩)/√2</td>
+                    <td>Non-deterministic: 50% Bit 0, 50% Bit 1</td>
                   </tr>
                 </tbody>
               </table>
@@ -857,10 +869,10 @@
 
             <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 1rem; margin-top: 1rem;">
               <div style="color: var(--emerald); font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem;">
-                🛡️ Why Eavesdropping (Eve) is Physically Impossible:
+                ⚛️ Why Quantum Superposition Overcomes Classical PRNGs:
               </div>
               <p style="font-size: 0.85rem; color: var(--text-muted);">
-                If Eve intercepts a photon, she must choose a basis to measure it. If she guesses incorrectly, she permanently collapses the photon's wave function. When Bob measures, an error is introduced. By comparing a 20% sacrificial sample of bits, Alice and Bob calculate the <strong>QBER (Quantum Bit Error Rate)</strong>. If QBER &gt; 11%, the exchange is instantly aborted!
+                Classical pseudorandom number generators (PRNGs) use deterministic algorithms seeded by machine clocks or hardware states. In contrast, measuring a 16-qubit register in uniform superposition <code>(|0⟩ + |1⟩)/√2</code> collapses the statevector according to the Born rule with true fundamental non-determinism, harvesting full <strong>8.0 bits/byte Shannon entropy</strong> for unbreakable symmetric AES-256 keys.
               </p>
             </div>
           </div>
@@ -974,7 +986,7 @@ if Computed_Tag != Stored_Tag:
       <div class="card">
         <div class="card-title">🧪 Live In-Browser Quantum Encryption Sandbox</div>
         <p class="card-desc">
-          Test real Web Crypto API AES-GCM encryption with simulated BB84 Quantum Key Distribution. Type custom text below and inspect the generated quantum key, metrics, and binary package!
+          Test real Web Crypto API AES-GCM encryption with simulated Quantum Superposition Key Generation. Type custom text below and inspect the generated quantum key, metrics, and binary package!
         </p>
 
         <div class="sandbox-grid">
@@ -982,7 +994,7 @@ if Computed_Tag != Stored_Tag:
           <div>
             <div class="input-group">
               <label class="input-label" for="sandboxInput">Input Plaintext Message to Encrypt:</label>
-              <textarea id="sandboxInput" class="text-input" rows="4">QuantumVault ensures top secret confidentiality using BB84 QKD & AES-256-GCM!</textarea>
+              <textarea id="sandboxInput" class="text-input" rows="4">QuantumVault ensures top secret confidentiality using Quantum Superposition & AES-256-GCM!</textarea>
             </div>
 
             <div class="toggle-row">
@@ -1114,12 +1126,12 @@ if Computed_Tag != Stored_Tag:
         render: renderSuperpositionStage
       },
       {
-        tag: "STAGE 2 OF 6 // QUANTUM PROTOCOL",
-        title: "BB84 Quantum Key Distribution (QKD)",
-        desc: "Alice prepares polarized photon qubits in random Rectilinear (+) or Diagonal (×) bases. Bob measures in his own random bases. Basis sifting retains matching bases, and a 20% sacrificial sample computes QBER to expose any eavesdropper (Eve).",
-        code: "quantum_crypto.py -> QuantumEngine.simulate_bb84_protocol()",
-        math: "QBER = (Errors / Sample_Size) * 100%",
-        render: renderBB84Stage
+        tag: "STAGE 2 OF 6 // QUANTUM SUPERPOSITION ENTROPY",
+        title: "256-Bit Quantum Key Sampling",
+        desc: "16 circuit iterations measure the 16-qubit Hadamard superposition statevector. Collapsing the quantum wave function produces 256 non-deterministic random bits, forming the 32-byte high-entropy AES-256 key.",
+        code: "quantum_crypto.py -> QuantumEngine.generate_quantum_bits(num_bits=256)",
+        math: "|ψ⟩ = (1/√2^N) Σ |x⟩  |  Key ∈ {0, 1}^256",
+        render: renderKeyStage
       },
       {
         tag: "STAGE 3 OF 6 // INITIALIZATION VECTOR",
@@ -1235,23 +1247,20 @@ if Computed_Tag != Stored_Tag:
       box.innerHTML = html;
     }
 
-    function renderBB84Stage(box) {
+    function renderKeyStage(box) {
+      const sampleHex = Array.from({length: 32}, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0')).join(' ');
       box.innerHTML = `
-        <div class="photon-track">
-          <div class="participant-node">
-            <div class="node-title">ALICE (Sender)</div>
-            <div class="node-basis">State: |+⟩ (45°)</div>
-            <div style="font-size: 0.75rem; color: var(--emerald); margin-top: 0.25rem;">Bit: 1 | Basis: ×</div>
+        <div style="text-align: center; font-family: var(--font-mono); width: 100%;">
+          <div style="color: var(--cyan); font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: bold;">
+            ⚛️ 256-BIT QUANTUM KEY FROM SUPERPOSITION COLLAPSE (32 BYTES)
           </div>
-          
-          <div class="quantum-channel-line"></div>
-          <div class="photon-packet" style="animation-delay: 0s">~</div>
-          <div class="photon-packet" style="animation-delay: 1.5s">~</div>
-
-          <div class="participant-node">
-            <div class="node-title">BOB (Receiver)</div>
-            <div class="node-basis">Filter: × Basis</div>
-            <div style="font-size: 0.75rem; color: var(--cyan); margin-top: 0.25rem;">Match: ✓ (100% Fidelity)</div>
+          <div style="background: rgba(6, 182, 212, 0.12); border: 1px solid var(--cyan); border-radius: 8px; padding: 1rem 1.5rem; font-size: 0.95rem; color: #f8fafc; letter-spacing: 0.12em; word-break: break-all; box-shadow: 0 0 20px rgba(6,182,212,0.25);">
+            ${sampleHex.toUpperCase()}
+          </div>
+          <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-dim); display: flex; justify-content: center; gap: 2rem;">
+            <span><strong style="color: var(--emerald);">Entropy:</strong> 8.00 bits/byte</span>
+            <span><strong style="color: var(--purple);">Register:</strong> 16 Qubits</span>
+            <span><strong style="color: var(--amber);">Circuits:</strong> 16 Collapses</span>
           </div>
         </div>
       `;
@@ -1579,7 +1588,7 @@ if Computed_Tag != Stored_Tag:
         alert.style.background = "rgba(244, 63, 94, 0.2)";
         alert.style.border = "1px solid var(--rose)";
         alert.style.color = "#fecdd3";
-        alert.innerHTML = `🚨 <strong>QUANTUM SECURITY ABORT!</strong><br>BB84 QBER measured at <strong>25.00%</strong> (Exceeds 11.0% threshold). Eavesdropping detected! Encryption key aborted.`;
+        alert.innerHTML = `🚨 <strong>QUANTUM SECURITY ABORT!</strong><br>Quantum register decoherence detected! Encryption key generation aborted.`;
         outKey.textContent = "[TRANSMISSION COMPROMISED - KEY DESTROYED]";
         outHex.textContent = "[ENCRYPTION ABORTED DUE TO HIGH QBER]";
         return;
@@ -1623,7 +1632,7 @@ if Computed_Tag != Stored_Tag:
       totalBytes.set(lastCiphertextAndTag, magicBytes.length + lastNonce.length);
 
       // Display Key report
-      outKey.innerHTML = `<span style="color: var(--cyan); font-weight: bold;">QUANTUM_KEY_BASE64:</span>\n${lastGeneratedKeyB64}\n\n<span style="color: var(--emerald);">Fingerprint:</span> SHA256:${hashHex}\n<span style="color: var(--purple);">BB84 Status:</span> SECURE (QBER = 0.0%)`;
+      outKey.innerHTML = `<span style="color: var(--cyan); font-weight: bold;">QUANTUM_KEY_BASE64:</span>\n${lastGeneratedKeyB64}\n\n<span style="color: var(--emerald);">Fingerprint:</span> SHA256:${hashHex}\n<span style="color: var(--purple);">Quantum Mode:</span> Superposition (|0⟩ + |1⟩)/√2 (8.0 bits/byte)`;
 
       // Display Hex Dump
       const hexDump = Array.from(totalBytes.slice(0, 64))

@@ -1,6 +1,6 @@
 # ⚛️ How Encryption Works in QuantumVault: Complete Technical & Visual Guide
 
-> **Scope**: This document provides an exhaustive, visual, and mathematical explanation of how file encryption, quantum key distribution, and secure erasure operate in the **QuantumVault** engine ([`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py)).
+> **Scope**: This document provides an exhaustive, visual, and mathematical explanation of how file encryption, quantum superposition key generation, and secure erasure operate in the **QuantumVault** engine ([`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py)).
 >
 > 💡 *To experience the interactive animated visualizer, open [`Understanding/index.html`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/Understanding/index.html) in your web browser, or run [`Understanding/visual_demo.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/Understanding/visual_demo.py) in your terminal.*
 
@@ -9,7 +9,7 @@
 ## 📑 Table of Contents
 1. [High-Level Architecture Overview](#1-high-level-architecture-overview)
 2. [Stage 1: Quantum Entropy Generation (Hadamard Superposition)](#2-stage-1-quantum-entropy-generation-hadamard-superposition)
-3. [Stage 2: BB84 Quantum Key Distribution (QKD) Protocol](#3-stage-2-bb84-quantum-key-distribution-qkd-protocol)
+3. [Stage 2: 256-Bit Quantum Key Generation via Superposition Collapse](#3-stage-2-256-bit-quantum-key-generation-via-superposition-collapse)
 4. [Stage 3: 96-Bit Quantum Nonce (IV) Generation](#4-stage-3-96-bit-quantum-nonce-iv-generation)
 5. [Stage 4: AES-256-GCM Authenticated Encryption](#5-stage-4-aes-256-gcm-authenticated-encryption)
 6. [Stage 5: `.qenc` Binary File Container Architecture](#6-stage-5-qenc-binary-file-container-architecture)
@@ -33,9 +33,9 @@ QuantumVault blends **Quantum Information Theory** with **Modern Authenticated S
                                                   ▼
 ┌────────────────────────────────┐    ┌─────────────────────────────────────────┐
 │   QISKIT QUANTUM ENGINE        │    │          AES-256-GCM CIPHER             │
-│  - 16-Qubit Superposition      │───▶│  - 256-bit Quantum Key                  │
-│  - BB84 Photon Polarization    │    │  - 96-bit Quantum Nonce (IV)            │
-│  - Basis Sifting & QBER Check  │    │  - Confidentiality + Authentication Tag │
+│  - 16-Qubit Register           │───▶│  - 256-bit Quantum Key                  │
+│  - Hadamard Superposition      │    │  - 96-bit Quantum Nonce (IV)            │
+│  - Wavefunction Collapse       │    │  - Confidentiality + Authentication Tag │
 └────────────────────────────────┘    └───────────────────┬─────────────────────┘
                                                           │
                                                           ▼
@@ -94,47 +94,38 @@ samples = sv.sample_memory(num_circuits)  # Collapse wave function & sample bits
 
 ---
 
-## 3. Stage 2: BB84 Quantum Key Distribution (QKD) Protocol
+## 3. Stage 2: 256-Bit Quantum Key Generation via Superposition Collapse
 
-When `use_bb84=True` (the default mode), QuantumVault executes the canonical **Bennett-Brassard 1984 (BB84)** quantum protocol to establish the symmetric key.
+QuantumVault relies purely on **Quantum Superposition** to establish the symmetric encryption key. Instead of relying on algorithmic pseudo-random number generators, the key is derived directly from the physical measurement collapse of qubits held in uniform superposition.
 
-### Step-by-Step BB84 Execution:
+### Step-by-Step Superposition Key Generation:
 
-| Step | Participant | Action | Description |
+| Step | Component | Action | Description |
 | :--- | :--- | :--- | :--- |
-| **1. Bit & Basis Prep** | **Alice** | Prepares 512 raw quantum bits | Chooses random data bit $b \in \{0, 1\}$ and random basis $\theta_A \in \{+, \times\}$. |
-| **2. State Encoding** | **Alice** | Encodes photons | In Rectilinear basis ($+$): $0 \to \|0\rangle$ ($0^\circ$), $1 \to \|1\rangle$ ($90^\circ$).<br>In Diagonal basis ($\times$): $0 \to \|+\rangle$ ($+45^\circ$), $1 \to \|-\rangle$ ($-45^\circ$). |
-| **3. Quantum Transmission** | **Quantum Channel** | Photons travel across channel | If an eavesdropper (**Eve**) intercepts and measures, she collapses the photon state. |
-| **4. Measurement** | **Bob** | Chooses random basis $\theta_B$ | Bob independently selects either $+$ or $\times$ with 50% probability to measure each photon. |
-| **5. Sifting** | **Alice & Bob** | Public reconciliation | Alice and Bob publish their chosen bases (NOT the bit values). Where $\theta_A == \theta_B$, the bits are retained. Mismatched bases are discarded (~50% efficiency). |
-| **6. QBER Detection** | **Alice & Bob** | Sacrificial error checking | Compare 20% sample of sifted bits. If error rate (QBER) $\ge 11\%$, eavesdropping is detected and key is aborted. |
-| **7. Final Key Formation** | **Vault** | Key packing & stretching | The unrevealed 80% sifted bits are packed into a 256-bit (32-byte) key. |
+| **1. Register Allocation** | **QuantumEngine** | Initializes 16 qubits | Qubits $q_0 \dots q_{15}$ are initialized in ground state $|0\rangle^{\otimes 16}$. |
+| **2. Superposition Transform** | **Hadamard Gates** | Applies $H$ across all qubits | Each qubit is transformed into equal superposition $|+\rangle = \frac{|0\rangle + |1\rangle}{\sqrt{2}}$. |
+| **3. Statevector Formulation** | **Qiskit Statevector** | Computes composite state | State vector $|\psi\rangle = \frac{1}{\sqrt{65536}} \sum_{x=0}^{65535} |x\rangle$ spans all 65,536 basis states. |
+| **4. Wavefunction Collapse** | **Measurement Sampling** | Samples memory bitstrings | Measuring the state collapses amplitudes with uniform probability $P(x) = \frac{1}{65536}$, harvesting 16 non-deterministic random bits per circuit. |
+| **5. Multi-Circuit Batching** | **Quantum Engine** | Executes 16 circuit iterations | 16 circuits $\times$ 16 qubits = 256 quantum random bits sampled. |
+| **6. Byte Conversion & Slicing** | **Cryptor Engine** | Packs 256 bits into 32 bytes | Unpacks bitstrings into byte array: `key_bytes = key_bytes[:32]`. |
 
 ```
-ALICE:
-Bits:   1   0   1   1   0   1   0   0
-Bases:  +   +   x   +   x   x   +   x
-State: |1⟩ |0⟩ |-⟩ |1⟩ |+⟩ |-⟩ |0⟩ |+⟩
-        │   │   │   │   │   │   │   │  (Quantum Channel)
-BOB:    ▼   ▼   ▼   ▼   ▼   ▼   ▼   ▼
-Bases:  +   x   x   x   +   x   +   +
-Result: 1   ?   1   ?   ?   1   0   ?
-        │   │   │   │   │   │   │   │
-SIFTING:
-Match?  ✓   ✗   ✓   ✗   ✗   ✓   ✓   ✗
-Sifted: 1       1           1   0       ==> Sifted Key: [1, 1, 1, 0]
+State: |0000 0000 0000 0000⟩ (Ground State)
+          │
+          ▼  Apply Hadamard Transform H to all 16 Qubits
+State: |ψ⟩ = 1/√65536 (|0000...0⟩ + |0000...1⟩ + ... + |1111...1⟩)
+          │
+          ▼  Quantum Wavefunction Collapse (Measurement)
+Bits:  [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1]  (16 bits per circuit)
+          │
+          ▼  Repeat 16 iterations -> 256 Bits Total
+Key:   32-Byte (256-Bit) High-Entropy Symmetric AES Key
 ```
 
-### Why Eavesdropping (Eve) is Mathematically Impossible Without Detection:
-According to the **Heisenberg Uncertainty Principle** and the **Quantum No-Cloning Theorem**:
-- An unknown quantum state cannot be cloned without measurement.
-- If Eve measures a photon in basis $+$, but Alice sent it in basis $\times$, Eve collapses the state.
-- When Bob later measures in $\times$, he will only have a 50% chance of getting Alice's original bit.
-- Across a 20% sample size, this forces the **Quantum Bit Error Rate (QBER)** up to ~25%.
-- QuantumVault checks:
-  ```python
-  channel_status = "SECURE (No Eavesdropping Detected)" if qber < 11.0 else "WARNING (High QBER)"
-  ```
+### Why Quantum Superposition Guarantees Unmatched Entropy:
+- **True Non-Determinism**: Classical PRNGs rely on clock cycles, thread IDs, or mouse jitter, which are fundamentally deterministic and vulnerable to seed reconstruction or state leakage.
+- **Born Rule Randomness**: Under quantum mechanics, the outcome of measuring a qubit in superposition $|\psi\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$ is intrinsically random; no hidden variables determine whether $|0\rangle$ or $|1\rangle$ will be observed.
+- **Full Shannon Entropy**: The generated bitstream consistently delivers $8.00$ bits per byte of Shannon entropy.
 
 ---
 
@@ -233,11 +224,11 @@ Key Fingerprint     : SHA256:7e4a6d1...
 --------------------------------------------------------------------------------
 QUANTUM SIMULATION METRICS
 --------------------------------------------------------------------------------
-Quantum Engine      : BB84 Quantum Key Distribution
-Superposition State : Hadamard H|0>
+Quantum Engine      : Qiskit Statevector Superposition (Hadamard Gates)
+Superposition State : (|0⟩ + |1⟩)/√2
 Qubit Entropy       : 8.0 bits/byte
-BB84 QBER           : 0.00%
-Channel Status      : SECURE (No Eavesdropping Detected)
+Qubits Allocated    : 16 qubits
+Entropy Source      : Quantum Superposition Measurement Collapse
 
 --------------------------------------------------------------------------------
 SECRET QUANTUM KEY (Keep Safe!)
@@ -329,9 +320,9 @@ sequenceDiagram
     participant Disk as File System & Shredder
 
     User->>GUI: Request File Encryption
-    GUI->>Engine: simulate_bb84_protocol(512 bits)
-    Note over Engine: Hadamard Gates & Photon Polarization
-    Engine-->>GUI: 256-bit Key (32 bytes) + Metrics
+    GUI->>Engine: generate_quantum_bits(256 bits)
+    Note over Engine: 16-Qubit Superposition Wavefunction Collapse
+    Engine-->>GUI: 256-bit Key (32 bytes) + Superposition Metrics
     GUI->>Engine: generate_quantum_bits(96 bits)
     Engine-->>GUI: 96-bit Nonce (12 bytes)
     GUI->>Disk: Read original plaintext bytes

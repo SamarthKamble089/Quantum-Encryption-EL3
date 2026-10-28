@@ -27,7 +27,7 @@
 5. [Key File Specification (`_quantum_key.txt`)](#5-key-file-specification-_quantum_keytxt)
 6. [Mathematical & Quantum Foundations](#6-mathematical--quantum-foundations)
    - [Hadamard Superposition](#hadamard-superposition)
-   - [BB84 QKD Protocol, Sifting & QBER Calculation](#bb84-qkd-protocol-sifting--qber-calculation)
+   - [Quantum Superposition Key Sampling](#quantum-superposition-key-sampling)
    - [Galois/Counter Mode (GCM) GHASH Authentication Polynomial](#galoiscounter-mode-gcm-ghash-authentication-polynomial)
    - [DoD 5220.22-M Overwrite Standard](#dod-522022-m-overwrite-standard)
 7. [Security Guarantees & Tamper Resistance](#7-security-guarantees--tamper-resistance)
@@ -61,13 +61,13 @@ QuantumVault is built upon a modular architecture consisting of three primary la
 │      QUANTUM ENGINE      │ │ AES-256-GCM   │ │      SECURE SHREDDER      │
 │   class QuantumEngine    │ │ Cryptography  │ │   class SecureShredder    │
 │ • Qiskit Superposition   │ │ AEAD Cipher   │ │ • DoD 5220.22-M 3-Pass    │
-│ • BB84 Protocol Simulator│ │ • 256-bit Key │ │ • 0x00, 0xFF, PRNG Noise  │
-│ • Basis Sifting & QBER   │ │ • 96-bit Nonce│ │ • fsync() & 0-byte unlink │
+│ • 16-Qubit Register      │ │ • 256-bit Key │ │ • 0x00, 0xFF, PRNG Noise  │
+│ • Wavefunction Collapse  │ │ • 96-bit Nonce│ │ • fsync() & 0-byte unlink │
 └──────────────────────────┘ └───────────────┘ └───────────────────────────┘
 ```
 
 ### Module Responsibilities:
-- [`QuantumEngine`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py#L26-L149): Generates true non-deterministic entropy via Qiskit 2.x statevector simulation or executes the BB84 Quantum Key Distribution protocol.
+- [`QuantumEngine`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py): Generates true non-deterministic entropy via Qiskit 2.x 16-qubit Hadamard superposition statevector simulation and measurement collapse.
 - [`SecureShredder`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py#L151-L202): Performs DoD 5220.22-M multi-pass overwrites before file removal to prevent magnetic and flash remnant recovery.
 - [`QuantumFileCryptor`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py#L204-L431): The cryptographic controller handling file IO, container packaging, AES-GCM operations, key file generation, and file restoration.
 - [`QuantumVaultApp`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/gui_app.py#L354-L818) & [`run_cli()`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_vault.py#L52-L111): User interfaces dispatching jobs to background worker threads.
@@ -85,7 +85,7 @@ Original Plaintext File
 [Step 1: Check File Exists]
          │
          ▼
-[Step 2: Generate 256-bit Key via BB84 or Superposition]
+[Step 2: Generate 256-bit Key via Quantum Superposition]
          │
          ▼
 [Step 3: Generate 96-bit Quantum Nonce]
@@ -107,24 +107,17 @@ Original Plaintext File
 ```
 
 ### Phase 1: Input Target Validation
-1. Caller calls `encrypt_file(file_path, shred_original=True, use_bb84=True)`.
+1. Caller calls `encrypt_file(file_path, shred_original=True)`.
 2. Validates that `file_path` exists on disk. If not, raises `FileNotFoundError`.
 
 ### Phase 2: Quantum Entropy & Key Generation
-Depending on the user's selected mode (`use_bb84=True` or `False`):
-- **Mode A: BB84 Quantum Key Distribution Protocol (`use_bb84=True`)**:
-  1. **Alice State Preparation**: Generates 512 raw random bits and 512 random measurement bases ($0 = +$ rectilinear, $1 = \times$ diagonal) using Hadamard superposition circuits.
-  2. **Quantum Transmission**: Simulates photon polarization over an optical channel:
-     - Rectilinear ($+$): $0 \to |0\rangle$, $1 \to |1\rangle$
-     - Diagonal ($\times$): $0 \to |+\rangle$, $1 \to |-\rangle$
-  3. **Bob Measurement**: Bob samples 512 independent random measurement bases. Where bases match, Bob observes Alice's bit with 100% fidelity. Where bases mismatch, quantum collapse causes 50% random uncertainty.
-  4. **Basis Sifting**: Alice and Bob communicate public basis choices (not bit values). Matching basis positions are retained (~50% retention $\approx 256$ bits).
-  5. **QBER Eavesdropping Detection**: A sacrificial 20% sample is compared. If error rate $\ge 11\%$, eavesdropping is flagged.
-  6. **Key Packing**: Remaining bits are packed into bytes. If fewer than 32 bytes remain, SHA-256 stretches them into an exact 32-byte (256-bit) symmetric key.
-- **Mode B: Hadamard QRNG Superposition (`use_bb84=False`)**:
-  - Initializes a 16-qubit Qiskit `QuantumCircuit`.
-  - Applies Hadamard gates $H$ to all 16 qubits: $|\psi\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)^{\otimes 16}$.
-  - Samples statevector memory to obtain 256 non-deterministic random bits (32 bytes).
+The key is derived entirely through **Quantum Superposition**:
+1. **Circuit Register Setup**: Initializes a 16-qubit register using Qiskit 2.x `QuantumCircuit(16)`.
+2. **Hadamard Superposition Transformation**: Applies Hadamard gates ($H$) across all 16 qubits:
+   $$|\psi\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)^{\otimes 16} = \frac{1}{\sqrt{65536}} \sum_{x=0}^{65535} |x\rangle$$
+3. **Quantum Statevector Sampling**: Evaluates the `Statevector` and invokes `sample_memory(16)` to collapse the wave function across 16 circuit iterations.
+4. **Key Bitstream Assembly**: Yields $16 \times 16 = 256$ non-deterministic quantum bits.
+5. **Exact 32-Byte Slicing**: Converts the bitstream into a 32-byte binary key: `key_bytes = key_bytes[:32]` for AES-256-GCM.
 
 ### Phase 3: Quantum Nonce (IV) Generation
 - To ensure Galois/Counter Mode (GCM) semantic security, a nonce must **never** be repeated with the same key.
@@ -322,11 +315,11 @@ Key Fingerprint     : SHA256:74df27f7b902f61f6e55fffb5f45e6237cfcbd55bb95e67725b
 --------------------------------------------------------------------------------
 QUANTUM SIMULATION METRICS
 --------------------------------------------------------------------------------
-Quantum Engine      : BB84 Quantum Key Distribution
-Superposition State : Hadamard H|0>
+Quantum Engine      : Qiskit Statevector Superposition (Hadamard Gates)
+Superposition State : (|0⟩ + |1⟩)/√2
 Qubit Entropy       : 8.0 bits/byte
-BB84 QBER           : 0.00%
-Channel Status      : SECURE (No Eavesdropping Detected)
+Qubits Allocated    : 16 qubits
+Entropy Source      : Quantum Superposition Measurement Collapse
 
 --------------------------------------------------------------------------------
 SECRET QUANTUM KEY (Keep Safe!)
@@ -372,21 +365,13 @@ $$|\psi\rangle = |+\rangle^{\otimes 16} = \frac{1}{\sqrt{2^{16}}} \sum_{x=0}^{2^
 
 Measuring this wave function collapses it non-deterministically with uniform probability $P(x) = |\frac{1}{\sqrt{65536}}|^2 = \frac{1}{65536}$, yielding maximum Shannon entropy (8.0 bits per byte).
 
-### BB84 QKD Protocol, Sifting & QBER Calculation
-1. **Alice States**: Encodes bits $b \in \{0, 1\}$ into photon polarizations across two non-orthogonal bases:
-   - Rectilinear Basis ($+$): $|0\rangle$ ($0^\circ$), $|1\rangle$ ($90^\circ$)
-   - Diagonal Basis ($\times$): $|+\rangle = \frac{|0\rangle+|1\rangle}{\sqrt{2}}$ ($+45^\circ$), $|-\rangle = \frac{|0\rangle-|1\rangle}{\sqrt{2}}$ ($-45^\circ$)
-2. **Bob Measurement**: Selects bases independently at random.
-3. **Sifting Ratio**: The probability of Alice and Bob choosing identical bases is:
-   $$P(\theta_A = \theta_B) = 0.5$$
-   yielding an expected sifting efficiency of ~50%.
-4. **Eavesdropper Detection (No-Cloning Theorem & Uncertainty)**:
-   - If an eavesdropper (Eve) intercepts a photon, she must choose a basis to measure it.
-   - If Eve measures in $+$ when Alice prepared $\times$, she collapses the photon to $|0\rangle$ or $|1\rangle$.
-   - When Bob measures in Alice's basis $\times$, Bob gets an erroneous result with probability 50%.
-   - Across a 20% sample check, Eve's presence causes a **Quantum Bit Error Rate (QBER)** of ~25%.
-   - QuantumVault's security threshold is set to 11.0% (the theoretical threshold where error correction and privacy amplification become impossible):
-     $$\text{Channel Status} = \begin{cases} \text{SECURE}, & \text{QBER} < 11.0\% \\ \text{WARNING (High QBER)}, & \text{QBER} \ge 11.0\% \end{cases}$$
+### Quantum Superposition Key Sampling
+1. **Superposition Amplitudes**: A 16-qubit register is prepared in an equiprobable superposition across all basis states:
+   $$|\psi\rangle = \frac{1}{\sqrt{2^{16}}} \sum_{x=0}^{2^{16}-1} |x\rangle$$
+2. **Born Rule Probability**: The probability of measuring any specific basis state $|x\rangle$ is:
+   $$P(x) = \left|\frac{1}{\sqrt{65536}}\right|^2 = \frac{1}{65536}$$
+3. **Wavefunction Collapse**: Measurement induces an irreversible state reduction, yielding independent quantum random bitstrings that cannot be determined prior to measurement.
+4. **Entropy Density**: Because all eigenstates have equal amplitudes, the generated key stream achieves theoretical maximum Shannon entropy ($H = 8.0$ bits per byte), providing optimal cryptographic key security.
 
 ### Galois/Counter Mode (GCM) GHASH Authentication Polynomial
 AES-GCM combines Counter Mode (CTR) for confidentiality with Galois Field polynomial hashing for authentication:
@@ -429,7 +414,6 @@ The following matrix documents the safety checks implemented across [`quantum_cr
 | :--- | :--- | :--- | :--- |
 | **Encryption** | Target file does not exist | `encrypt_file()` L228-229 | Raises `FileNotFoundError("Source file not found")` |
 | **Encryption** | Qiskit library not installed | `QuantumEngine` L68-79 | Seamless fallback to high-entropy `os.urandom` |
-| **Encryption** | Sifted key $< 32$ bytes | `simulate_bb84_protocol()` L133-135 | Stretches key deterministically via `hashlib.sha256()` |
 | **Decryption** | Target `.qenc` file not found | `decrypt_file()` L340-341 | Raises `FileNotFoundError("Encrypted file not found")` |
 | **Decryption** | Key Base64 decoding fails | `decrypt_file()` L358-359 | Raises `ValueError("Failed to decode Quantum Base64 Key")` |
 | **Decryption** | Decoded key $\neq 32$ bytes | `decrypt_file()` L356-357 | Raises `ValueError("Invalid key length (... bytes). Expected 32 bytes.")` |
@@ -454,12 +438,12 @@ sequenceDiagram
     participant Shredder as SecureShredder
     participant Disk as File System
 
-    User->>App: Request Encrypt(file_path, shred=True, bb84=True)
-    App->>Cryptor: encrypt_file(file_path, shred_original=True, use_bb84=True)
+    User->>App: Request Encrypt(file_path, shred=True)
+    App->>Cryptor: encrypt_file(file_path, shred_original=True)
     
-    Cryptor->>Engine: simulate_bb84_protocol(512 bits)
-    Note over Engine: Hadamard Gates -> Photons -> Sifting -> QBER
-    Engine-->>Cryptor: 256-bit Key (32B) + QKD Metrics
+    Cryptor->>Engine: generate_quantum_bits(256 bits)
+    Note over Engine: 16-Qubit Register -> Hadamard Superposition -> Wavefunction Collapse
+    Engine-->>Cryptor: 256-bit Key (32B) + Superposition Metrics
     
     Cryptor->>Engine: generate_quantum_bits(96 bits)
     Engine-->>Cryptor: 96-bit Nonce (12B)
@@ -536,7 +520,6 @@ This table maps every stage of the workflow to the exact code files and function
 | Operation | Component | File Path | Function / Method | Lines |
 | :--- | :--- | :--- | :--- | :--- |
 | **Quantum Superposition** | Quantum Engine | [`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py) | `QuantumEngine.generate_quantum_bits()` | L37–80 |
-| **BB84 QKD Protocol** | Quantum Engine | [`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py) | `QuantumEngine.simulate_bb84_protocol()` | L81–149 |
 | **DoD File Shredding** | Data Sanitizer | [`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py) | `SecureShredder.shred_and_delete()` | L151–202 |
 | **Single File Encryption** | Cryptor Engine | [`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py) | `QuantumFileCryptor.encrypt_file()` | L215–327 |
 | **Single File Decryption** | Cryptor Engine | [`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py) | `QuantumFileCryptor.decrypt_file()` | L329–392 |
