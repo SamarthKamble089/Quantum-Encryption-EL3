@@ -250,29 +250,75 @@ xHSxm6kpAOBL7y7RuHDXDtGZQIb9TTPY7rq/5YqF3pU=
 
 ## 9. Decryption & Authentication Verification Flow
 
+The decryption workflow in QuantumVault is handled by `QuantumFileCryptor.decrypt_file()` ([`quantum_crypto.py`](file:///c:/Users/Samarth%20Kamble/Desktop/Main%20EL/EL3/Quantum-Encryption-EL3/quantum_crypto.py#L329-L392)). It implements an atomic, tamper-proof verification pipeline:
+
 ```mermaid
 flowchart TD
     A[Encrypted File: file.qenc] --> B[Read First 6 Bytes]
     B --> C{Header == 'QENCv1'?}
-    C -- No --> ERR1[Reject: Invalid File Format]
-    C -- Yes --> D[Read 12-Byte Nonce]
-    D --> E[Read Ciphertext + 16-Byte Tag]
-    F[User Key / Key File] --> G[Decode Base64 to 32-Byte Key]
-    G --> H{Key Length == 32 Bytes?}
-    H -- No --> ERR2[Reject: Invalid Key Length]
-    H -- Yes --> I[Initialize AESGCM Cipher]
-    E --> I
-    D --> I
-    I --> J{Verify GHASH Tag}
-    J -- Tag Mismatch --> ERR3[Reject: Authentication Failed / Tampered Data]
-    J -- Tag Valid --> K[Restore Original Plaintext]
-    K --> L[Write Plaintext File]
+    C -- No --> ERR1[Reject: Invalid File Format Exception]
+    C -- Yes --> D[Read 12-Byte Nonce: Offset 6 to 17]
+    D --> E[Read Remaining Stream: Ciphertext + 16B GHASH Tag]
+    F[User Key / file_quantum_key.txt] --> G[Parse 'QUANTUM_KEY_BASE64:']
+    G --> H[base64.b64decode to Raw Bytes]
+    H --> I{Key Length == 32 Bytes?}
+    I -- No --> ERR2[Reject: Invalid Key Length Exception]
+    I -- Yes --> J[Initialize AESGCM Cipher with 256-bit Key]
+    E --> J
+    D --> J
+    J --> K{Verify Galois Field GF 2^128 GHASH Tag}
+    K -- Tag Mismatch / Bit Flip --> ERR3[Reject: Authentication Failed / Tampered Data]
+    K -- Tag Matches --> L[AES-CTR Stream Plaintext Recovery]
+    L --> M[Resolve Output Path: Strip .qenc]
+    M --> N[Write Restored File to Disk & fsync]
+    N --> O{delete_encrypted == True?}
+    O -- Yes --> P[Unlink .qenc Container]
+    O -- No --> Q[Decryption Completed Successfully]
 ```
+
+### Detailed Decryption Stages:
+
+1. **Key Extraction & Decoding**:
+   - The user passes either a raw 44-character Base64 key or the path to a `_quantum_key.txt` file.
+   - If a file path is provided, the engine parses lines after `QUANTUM_KEY_BASE64:`:
+     ```python
+     if "QUANTUM_KEY_BASE64:" in content:
+         lines = content.split("QUANTUM_KEY_BASE64:")[1].strip().splitlines()
+         key_b64 = lines[0].strip()
+     ```
+   - The string is decoded: `key_bytes = base64.b64decode(key_b64)`.
+   - Length check: Must be exactly 32 bytes (256 bits). If not, raises `ValueError("Invalid key length")`.
+
+2. **File Container Header Inspection**:
+   - The first 6 bytes are read from `.qenc`:
+     ```python
+     magic = f.read(len(self.MAGIC_HEADER))  # 6 bytes
+     if magic != self.MAGIC_HEADER:  # b"QENCv1"
+         raise ValueError("Invalid file format. Header magic bytes do not match QuantumVault .qenc header.")
+     ```
+
+3. **Stream Slicing**:
+   - Next 12 bytes: `nonce_bytes = f.read(12)` (96-bit Quantum Nonce).
+   - Remaining bytes: `ciphertext_and_tag = f.read()` ($N$ bytes ciphertext + 16 bytes authentication tag).
+
+4. **AEAD Galois/Counter Mode Decryption**:
+   - `AESGCM(key_bytes).decrypt(nonce_bytes, ciphertext_and_tag, None)`
+   - Computes GHASH polynomial over the ciphertext in $\text{GF}(2^{128})$:
+     $$S = \sum_{i=1}^{m} C_i \cdot H^{m - i + 1} \pmod{x^{128} + x^7 + x^2 + x + 1}$$
+   - Compares computed tag against the 16-byte stored tag.
+   - If valid, XORs keystream to recover original bytes.
+   - If invalid (even 1 bit flipped or wrong key), immediately raises `ValueError("Decryption failed! Invalid Quantum Key or corrupted file payload.")`.
+
+5. **Output Path Resolution**:
+   - Default: If `enc_file_path` ends with `.qenc`, strips `.qenc` (e.g. `document.docx.qenc` $\to$ `document.docx`).
+   - Otherwise appends `.decrypted`.
+   - Writes plaintext bytes to disk.
 
 ---
 
-## 10. End-to-End Cryptographic Sequence Diagram
+## 10. End-to-End Cryptographic Sequence Diagrams
 
+### Encryption Sequence:
 ```mermaid
 sequenceDiagram
     autonumber
@@ -299,3 +345,36 @@ sequenceDiagram
     GUI->>Disk: Write file_quantum_key.txt
     GUI-->>User: Encryption Complete with Key & Quantum Metrics
 ```
+
+### Decryption Sequence:
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant GUI as QuantumVault GUI / CLI
+    participant Cryptor as QuantumFileCryptor
+    participant AES as AES-256-GCM
+    participant Disk as File System
+
+    User->>GUI: Request File Decryption(file.qenc, key_file_or_b64)
+    GUI->>Cryptor: decrypt_file(file.qenc, key)
+    Note over Cryptor: Parse & base64.b64decode key -> 32B check
+    Cryptor->>Disk: Open file.qenc & read first 6 bytes
+    Disk-->>Cryptor: Header bytes
+    Note over Cryptor: Validate magic == b"QENCv1"
+    Cryptor->>Disk: Read 12B Nonce & (Ciphertext + 16B Tag)
+    Disk-->>Cryptor: Raw stream bytes
+    Cryptor->>AES: decrypt(nonce, ciphertext_and_tag, None)
+    Note over AES: GHASH verification in GF(2^128)
+    alt Tag Verified Successfully
+        AES-->>Cryptor: Original Plaintext Bytes
+        Cryptor->>Disk: Write restored plaintext file (e.g. file.txt)
+        Cryptor-->>GUI: Success (restored_path)
+        GUI-->>User: File Decrypted & Authenticated Cleanly!
+    else Authentication Tag Mismatch / Tampered Bit
+        AES-->>Cryptor: Cryptographic Exception
+        Cryptor-->>GUI: ValueError("Decryption failed! Invalid Key or corrupted payload")
+        GUI-->>User: Error Alert: Data Tampered or Key Mismatch!
+    end
+```
+

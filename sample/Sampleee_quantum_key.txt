@@ -1,10 +1,10 @@
 ================================================================================
 QUANTUMVAULT - QUANTUM CRYPTOGRAPHIC KEY EXPORT
 ================================================================================
-Generated Timestamp : 2026-10-19 15:58:29 UTC
-Original File Name  : Sampleeee.txt
-Encrypted File Path : Sampleeee.txt.qenc
-Key Fingerprint     : SHA256:807939e4f76c977e306c75b9ad66b2fb3ffd095f16f5b0cfbde93fc862d75b5b
+Generated Timestamp : 2026-10-27 06:02:37 UTC
+Original File Name  : Sampleee.txt
+Encrypted File Path : Sampleee.txt.qenc
+Key Fingerprint     : SHA256:726fd39a5b1a9838471baeeb4c7885f07c7841748d76d9e625ca4707d19050f8
 
 --------------------------------------------------------------------------------
 QUANTUM SIMULATION METRICS
@@ -19,12 +19,12 @@ Channel Status      : SECURE (No Eavesdropping Detected)
 SECRET QUANTUM KEY (Keep Safe!)
 --------------------------------------------------------------------------------
 QUANTUM_KEY_BASE64:
-xHSxm6kpAOBL7y7RuHDXDtGZQIb9TTPY7rq/5YqF3pU=
+Lvvq7YvMwPl/CRAEkJiOlKb+6ycBji8F4e8SSaUSN30=
 
 --------------------------------------------------------------------------------
 DECRYPTION INSTRUCTIONS
 --------------------------------------------------------------------------------
-To decrypt the encrypted file (Sampleeee.txt.qenc):
+To decrypt the encrypted file (Sampleee.txt.qenc):
 1. Open QuantumVault Application.
 2. Select the .qenc file and specify this key file or paste the QUANTUM_KEY_BASE64 string.
 3. Click 'Decrypt File' to restore original contents.
