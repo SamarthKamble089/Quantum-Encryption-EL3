@@ -19,9 +19,13 @@ sudo apt update -y
 
 # 2. Install core Python & GUI dependencies
 echo "[2/4] Installing system packages and GUI dependencies..."
-sudo apt install -y python3 python3-pip python3-venv libgl1 libegl1 libxkbcommon-x11-0 xdg-utils
+sudo apt install -y python3 python3-pip xdg-utils
+sudo apt install -y python3-venv 2>/dev/null || true
 
-# Install optional Qt6 X11 support packages (ignore if already provided)
+# Graphics and Qt6/X11 libraries (with fallback so driver variations don't block install)
+sudo apt install -y libgl1 2>/dev/null || true
+sudo apt install -y libegl1 2>/dev/null || sudo apt install -y libegl-mesa0 2>/dev/null || true
+sudo apt install -y libxkbcommon-x11-0 2>/dev/null || true
 sudo apt install -y libxcb-cursor0 libxcb-xinerama0 2>/dev/null || true
 
 # 3. Setup Python Virtual Environment (recommended for Ubuntu PEP 668)
@@ -29,7 +33,7 @@ echo "[3/4] Setting up Python environment..."
 if python3 -m venv venv 2>/dev/null; then
     PIP_CMD="./venv/bin/pip"
 else
-    echo "Notice: python3-venv not available, using pip directly..."
+    echo "Notice: python3-venv not available, using system pip directly..."
     PIP_CMD="python3 -m pip"
 fi
 
