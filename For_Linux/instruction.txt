@@ -1,0 +1,9 @@
+cd For_Linux
+chmod +x install_ubuntu.sh run_main.sh run_new_main.sh main.py new_main.py
+./install_ubuntu.sh
+
+# Launch Standard Mode:
+./run_main.sh
+
+# Launch Permanent Erasure Mode:
+./run_new_main.sh
