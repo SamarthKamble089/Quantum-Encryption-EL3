@@ -240,7 +240,7 @@ QLineEdit:focus {
 def format_bytes(size_bytes: int) -> str:
     """Formats raw byte counts into human-readable strings."""
     if size_bytes < 1024:
-        return f"{size_bytes} B"
+        return f"{size_bytes} b"
     elif size_bytes < 1024 * 1024:
         return f"{size_bytes / 1024:.1f} KB"
     elif size_bytes < 1024 * 1024 * 1024:
