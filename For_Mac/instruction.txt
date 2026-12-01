@@ -1,0 +1,34 @@
+==============================================================================
+QuantumVault — macOS Execution Guide
+==============================================================================
+
+1. Open Terminal and navigate to the For_Mac folder:
+   cd For_Mac
+   chmod +x install_mac.sh run_main.sh run_new_main.sh main.py new_main.py
+
+2. Run Automated Setup (Creates venv & installs PyQt6, Qiskit, Cryptography):
+   ./install_mac.sh
+
+   --- (Alternative: Manual Setup if needed) ---
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install --upgrade pip
+   pip install -r requirements.txt
+
+3. Launch QuantumVault:
+   # Launch Standard Mode (Key Generation & File Decryption):
+   ./run_main.sh
+
+   # Launch Permanent Erasure Mode (One-Way Quantum Burn):
+   ./run_new_main.sh
+
+==============================================================================
+Troubleshooting on macOS:
+- If you see "xcrun: error: invalid active developer path":
+  Run: xcode-select --install
+- If Python 3 is missing or outdated (< 3.8):
+  Install via Homebrew: brew install python
+  Or download from: https://www.python.org/downloads/macos/
+- If you see "ModuleNotFoundError: No module named 'PyQt6'":
+  Run: ./install_mac.sh
+==============================================================================
